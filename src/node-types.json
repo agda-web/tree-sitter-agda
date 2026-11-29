@@ -1616,6 +1616,11 @@
     }
   },
   {
+    "type": "pragma",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "primitive",
     "named": true,
     "fields": {},
@@ -2880,11 +2885,6 @@
   {
     "type": "postulate",
     "named": false
-  },
-  {
-    "type": "pragma",
-    "named": true,
-    "extra": true
   },
   {
     "type": "primitive",

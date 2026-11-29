@@ -11,6 +11,8 @@ enum TokenType {
     NEWLINE,
     INDENT,
     DEDENT,
+    PRAGMA_OPEN,
+    PRAGMA_VCLOSE,
     // to recognize patterns "let ... (in ...)" and "with ... (in ...)"
     LET_VOPEN,
     LET_VCLOSE,
@@ -111,6 +113,13 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
         return true;
     }
 
+    if (valid_symbols[PRAGMA_VCLOSE]) {
+        lexer->log(lexer, "!!! Emit PRAGMA_VCLOSE");
+        (void) array_pop(&scanner->lex_state);
+        lexer->result_symbol = PRAGMA_VCLOSE;
+        return true;
+    }
+
     while (true) {
         while (lexer->lookahead == ' ') skip(lexer);
 
@@ -125,11 +134,38 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
         if (cur_lex_state(scanner) == LEX_STATE_NORMAL &&
             !valid_symbols[INDENT] &&
             !lexer->eof(lexer) &&
-            lexer->lookahead != '\n' && lexer->lookahead != '-' && lexer->lookahead != 'i') {
+            lexer->lookahead != '\n' && lexer->lookahead != '-' && lexer->lookahead != '{' && lexer->lookahead != 'i') {
             return false;
         }
 
         LexState lst = cur_lex_state(scanner);
+
+        uint32_t column_lookahead = 0;
+        if (lexer->lookahead == '{') {
+            lexer->mark_end(lexer);
+            advance(lexer);
+            if (lexer->lookahead == '-') {
+                advance(lexer);
+                column_lookahead = 2;
+
+                // if it is a pragma, it is not a comment
+                if (lexer->lookahead == '#') {
+                    if (lst == LEX_STATE_NORMAL) {
+                        advance(lexer);
+                        lexer->mark_end(lexer);
+                        lexer->result_symbol = PRAGMA_OPEN;
+                        // FIXME: add a PRAGMA state
+                        array_push(&scanner->lex_state, LEX_STATE_NORMAL);
+                        return true;
+                    }  // else fallthrough
+                } else {
+                    lexer->log(lexer, "!!! Meet block comment begin, fallback to internal lexer");
+                    return false;
+                }
+            } else if (lst == LEX_STATE_NORMAL) {
+                return false;
+            }
+        }
 
         // detect layout keyword via an expected extra vopen token
         if (lst == LEX_STATE_NORMAL && valid_symbols[INDENT]) {
@@ -203,7 +239,7 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
             advance(lexer);
             lexer->result_symbol = COMMENT;
             return true;
-        }  else if (lst == LEX_STATE_LAYOUT) {
+        } else if (lst == LEX_STATE_LAYOUT) {
             lexer->log(lexer, "!!! LAYOUT && peeked NOT '\\n', newLayoutBlock: prev layout size %u", scanner->open_layout.size);
             // --- endWith newLayoutBlock
             //   1. popLexState
@@ -225,7 +261,7 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
             lexer->log(lexer, "!!! >> pendingConf? %d, prevOffs = %d", pendingIsConfirmed, prevOffs);
 
             //   2-3. if prevOffs >= offset, then pushLexState, else (confirm top blocks + add layout block)
-            uint32_t offs = lexer_get_column(lexer);
+            uint32_t offs = lexer_get_column(lexer) - column_lookahead;
             lexer->log(lexer, "!!! >> nowOffs = %d", offs);
 
             if (prevOffs >= offs) {
@@ -259,7 +295,7 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
         } else if (lst == LEX_STATE_BOL) {
             lexer->log(lexer, "!!! BOL");
             // --- offsideRule: getOffside of the first token on this line
-            uint32_t x = lexer_get_column(lexer);
+            uint32_t x = lexer_get_column(lexer) - column_lookahead;
             lexer->log(lexer, "!!! BOL scanner->open_layout.size: %d", scanner->open_layout.size);
             uint32_t n = scanner->open_layout.size == 0 ? 0 : (*array_back(&scanner->open_layout) & INT32_MAX);
             lexer->log(lexer, "!!! BOL offsideRule: curr %d vs. prev %d", x, n);

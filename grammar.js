@@ -17,7 +17,7 @@ module.exports = grammar({
 
   extras: $ => [
     $.comment,
-    $.pragma,
+    // $.pragma,
     /\s|\\n/,
   ],
 
@@ -27,6 +27,8 @@ module.exports = grammar({
     $._newline,
     $._indent,
     $._dedent,
+    $._pragma_open,
+    $._pragma_vclose,
     $._let_vopen,
     $._let_vclose,
     $._with_vopen,
@@ -465,15 +467,17 @@ module.exports = grammar({
     // //////////////////////////////////////////////////////////////////////
 
     // Pragma / DeclarationPragma
-    pragma: _ => token(seq(
-      '{-#',
-      repeat(choice(
-        /[^#]/,
-        /#[^-]/,
-        /#\-[^}]/,
-      )),
-      '#-}',
-    )),
+    pragma: $ => seq(
+      $._pragma_open,
+      token(seq(
+        repeat(choice(
+          /[^#]/,
+          /#[^-]/,
+          /#\-[^}]/,
+        )),
+        '#-}')),
+      $._pragma_vclose,
+    ),
 
     // CatchallPragma
     catchall_pragma: _ => seq('{-#', 'CATCHALL', '#-}'),
@@ -909,7 +913,7 @@ module.exports = grammar({
           /[^-]/, // anything but -
           /-[^}]/, // - not followed by }
         )),
-        /-}\n*/, // eat newlines to prevent spurious `_newline`s affecting external parser
+        '-}',
       ),
     )),
 
