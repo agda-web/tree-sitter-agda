@@ -67,6 +67,24 @@ static inline bool can_delimit_agda_id(int32_t c) {
         c == ';' || c == '@' || c == '{' || c == '}';
 }
 
+static void nestedComment(TSLexer *lexer) {
+    uint32_t depth = 1;
+    while (!lexer->eof(lexer)) {
+        int32_t prev = lexer->lookahead;
+        advance(lexer);
+        if (prev == '{' && lexer->lookahead == '-') {
+            advance(lexer);
+            depth++;
+        } else if (prev == '-' && lexer->lookahead == '}') {
+            advance(lexer);
+            depth--;
+            if (depth == 0) break;
+        }
+    }
+    lexer->mark_end(lexer);
+    lexer->result_symbol = COMMENT;
+}
+
 static void confirmTentativeBlocks(Scanner *scanner, uint32_t mcol) {
     for (uint32_t i = scanner->open_layout.size; i--; ) {
         uint32_t col = scanner->open_layout.contents[i] & INT32_MAX;
@@ -121,95 +139,22 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
     }
 
     while (true) {
-        while (lexer->lookahead == ' ') skip(lexer);
-
         assert(scanner->lex_state.size > 0);
         lexer->log(lexer, "!!! Enter loop with lex state len %u, top %-6s, can indent? %d, can dedent? %d, lookahead=%d",
             scanner->lex_state.size, lex_state_names[cur_lex_state(scanner)], valid_symbols[INDENT], valid_symbols[DEDENT], lexer->lookahead);
 
-        // in normal state, let the internal lexer deal with any char we cannot consume
-        // XXX: returning `false` does not save our modified state;
-        //      throughout the code, only BOL taking "x > n" branch can end up here,
-        //      not sure if it will be an issue.
-        if (cur_lex_state(scanner) == LEX_STATE_NORMAL &&
-            !valid_symbols[INDENT] &&
-            !lexer->eof(lexer) &&
-            lexer->lookahead != '\n' && lexer->lookahead != '-' && lexer->lookahead != '{' && lexer->lookahead != 'i') {
-            return false;
-        }
-
         LexState lst = cur_lex_state(scanner);
 
+        // NORMAL/BOL/LAYOUT/EMPTY_LAYOUT
+        while (lexer->lookahead == ' ') skip(lexer);
+        lexer->mark_end(lexer);
+
+        // we lookahead at most 2 char
+        int32_t lookahead0 = lexer->lookahead;
+        int32_t lookahead1 = 0;
         uint32_t column_lookahead = 0;
-        if (lexer->lookahead == '{') {
-            lexer->mark_end(lexer);
-            advance(lexer);
-            if (lexer->lookahead == '-') {
-                advance(lexer);
-                column_lookahead = 2;
 
-                // if it is a pragma, it is not a comment
-                if (lexer->lookahead == '#') {
-                    if (lst == LEX_STATE_NORMAL) {
-                        advance(lexer);
-                        lexer->mark_end(lexer);
-                        lexer->result_symbol = PRAGMA_OPEN;
-                        // FIXME: add a PRAGMA state
-                        array_push(&scanner->lex_state, LEX_STATE_NORMAL);
-                        return true;
-                    }  // else fallthrough
-                } else {
-                    lexer->log(lexer, "!!! Meet block comment begin, fallback to internal lexer");
-                    return false;
-                }
-            } else if (lst == LEX_STATE_NORMAL) {
-                return false;
-            }
-        }
-
-        // detect layout keyword via an expected extra vopen token
-        if (lst == LEX_STATE_NORMAL && valid_symbols[INDENT]) {
-            // --- withLayout -> enterLayout
-            // but without processing the keyword token
-            lexer->log(lexer, "!!! NORMAL & can indent, switch to LAYOUT");
-            array_push(&scanner->lex_state, LEX_STATE_LAYOUT);
-            continue;
-
-        // special case lexing the token "in" and triggering a dedent;
-        } else if (lst == LEX_STATE_NORMAL && lexer->lookahead == 'i') {
-            advance(lexer);
-            if (lexer->lookahead != 'n') {
-                return false;
-            }
-            advance(lexer);
-            if (!can_delimit_agda_id(lexer->lookahead)) {
-                return false;
-            }
-
-            if (valid_symbols[LET_VCLOSE]) {
-                // let ... in: "let" is also a layout keyword, so we need to close a block.
-                // Agda seems to handle this via an error token, but I cannot replicate the exact behavior in tree-sitter
-                lexer->log(lexer, "!!! NORMAL & tokenized 'in': close a \"let\" block (# open layout=%d)", scanner->open_layout.size);
-                assert(scanner->open_layout.size > 0);
-                (void) array_pop(&scanner->open_layout);
-                lexer->result_symbol = LET_VCLOSE;
-                return true;
-            } if (valid_symbols[WITH_VCLOSE]) {
-                // with ... in
-                lexer->log(lexer, "!!! NORMAL & tokenized 'in': close a \"with\"");
-                lexer->result_symbol = WITH_VCLOSE;
-                return true;
-            } else {
-                return false;
-            }
-        } else if (lst == LEX_STATE_EMPTY_LAYOUT) {
-            lexer->log(lexer, "!!! EMPTY_LAYOUT");
-            // --- emptyLayout
-            (void) array_pop(&scanner->lex_state);
-            array_push(&scanner->lex_state, LEX_STATE_BOL);
-            lexer->result_symbol = DEDENT;
-            return true;
-        } else if (lexer->lookahead == '\n') {
+        if (lookahead0 == '\n') {
             if (lst == LEX_STATE_NORMAL) {
                 lexer->log(lexer, "!!! NORMAL && peeked '\\n'");
                 array_push(&scanner->lex_state, LEX_STATE_BOL);
@@ -220,24 +165,133 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
                 confirmLayout(scanner);
                 skip(lexer);
                 continue;
-            } else {
-                assert(false);
+            }  // else fallthrough
+        }
+
+        if (lookahead0 == '-') {
+            // comment can be added anywhere in the syntax tree
+            if (column_lookahead == 0) {
+                advance(lexer);
+                lookahead1 = lexer->lookahead;
+                column_lookahead = 1;
             }
-        } else if (lexer->lookahead == '-') {
-            // comment can be added anywhere in the syntax tree, but should before lexer states peeking non-nl chars
-            advance(lexer);
-            if (lexer->lookahead != '-') {
+            if (lookahead1 == '-') {
+                // return false;
+                advance(lexer);
+                lexer->log(lexer, "!!! peeked \"--\", lexing line comment token");
+                while (lexer->lookahead && lexer->lookahead != '\n') {
+                    advance(lexer);
+                }
+                confirmLayout(scanner);
+                lexer->mark_end(lexer);
+                advance(lexer);
+                lexer->result_symbol = COMMENT;
+                return true;
+            } else if (lookahead1 == '}') {
+                // TODO: lex "-}" as an error token
+                advance(lexer);
+                lexer->mark_end(lexer);
+                lexer->result_symbol = DUMMY;
+                return true;
+            }  // else fallthrough
+        }
+
+        if (lookahead0 == '{') {
+            if (column_lookahead == 0) {
+                advance(lexer);
+                lookahead1 = lexer->lookahead;
+                column_lookahead = 1;
+            }
+            if (lookahead1 == '-') {
+                advance(lexer);
+                column_lookahead = 2;
+
+                // not a pragma -> a block comment
+                if (lexer->lookahead != '#') {
+                    lexer->log(lexer, "!!! Meet block comment begin");
+                    nestedComment(lexer);
+                    return true;
+                } else if (lst == LEX_STATE_NORMAL) {
+                    advance(lexer);
+                    lexer->mark_end(lexer);
+                    lexer->result_symbol = PRAGMA_OPEN;
+                    // FIXME: add a PRAGMA state
+                    array_push(&scanner->lex_state, LEX_STATE_NORMAL);
+                    return true;
+                }  // else fallthrough
+            }
+        }
+
+        if (lexer->eof(lexer)) {
+            // --- popBlock: close all remaining open layouts
+            // the original lexer leaves this job to the parser through error recovery
+            lexer->log(lexer, "!!! EOF with %d open layout", scanner->open_layout.size);
+            if (scanner->open_layout.size > 0) {
+                (void) array_pop(&scanner->open_layout);
+                lexer->log(lexer, "!!! EOF output DEDENT");
+                lexer->result_symbol = DEDENT;
+                return true;
+            } else if (lst == LEX_STATE_NORMAL) {
+                // FIXME: emit a dummy token
                 return false;
             }
-            advance(lexer);
-            lexer->log(lexer, "!!! peeked \"--\", lexing line comment token");
-            while (lexer->lookahead && lexer->lookahead != '\n') {
+        }
+
+        if (lst == LEX_STATE_NORMAL) {
+
+            // detect layout keyword via an expected extra vopen token
+            if (valid_symbols[INDENT]) {
+                // --- withLayout -> enterLayout
+                // but without processing the keyword token
+                lexer->log(lexer, "!!! NORMAL & can indent, switch to LAYOUT");
+                array_push(&scanner->lex_state, LEX_STATE_LAYOUT);
+                continue;
+
+            // special case lexing the token "in" and triggering a dedent;
+            } else if (lookahead0 == 'i') {
+                if (column_lookahead == 0) {
+                    advance(lexer);
+                    lookahead1 = lexer->lookahead;
+                    column_lookahead = 1;
+                }
+                if (lookahead1 != 'n') {
+                    return false;
+                }
                 advance(lexer);
+                column_lookahead = 2;
+                if (!can_delimit_agda_id(lexer->lookahead)) {
+                    return false;
+                }
+                lexer->mark_end(lexer);
+
+                if (valid_symbols[LET_VCLOSE]) {
+                    // let ... in: "let" is also a layout keyword, so we need to close a block.
+                    // Agda seems to handle this via an error token, but I cannot replicate the exact behavior in tree-sitter
+                    lexer->log(lexer, "!!! NORMAL & tokenized 'in': close a \"let\" block (# open layout=%d)", scanner->open_layout.size);
+                    assert(scanner->open_layout.size > 0);
+                    (void) array_pop(&scanner->open_layout);
+                    lexer->result_symbol = LET_VCLOSE;
+                    return true;
+                }
+                if (valid_symbols[WITH_VCLOSE]) {
+                    // with ... in
+                    lexer->log(lexer, "!!! NORMAL & tokenized 'in': close a \"with\"");
+                    lexer->result_symbol = WITH_VCLOSE;
+                    return true;
+                }  // else fallthrough
             }
-            confirmLayout(scanner);
-            lexer->mark_end(lexer);
-            advance(lexer);
-            lexer->result_symbol = COMMENT;
+
+            // only in normal mode we can fallback to internal lexer
+            return false;
+        }
+
+        // taking epsilon-moves
+        if (lst == LEX_STATE_EMPTY_LAYOUT) {
+            lexer->log(lexer, "!!! EMPTY_LAYOUT");
+            // --- emptyLayout
+            (void) array_pop(&scanner->lex_state);
+            array_push(&scanner->lex_state, LEX_STATE_BOL);
+            lexer->result_symbol = DEDENT;
             return true;
         } else if (lst == LEX_STATE_LAYOUT) {
             lexer->log(lexer, "!!! LAYOUT && peeked NOT '\\n', newLayoutBlock: prev layout size %u", scanner->open_layout.size);
@@ -280,18 +334,6 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
             assert(valid_symbols[INDENT]);
             lexer->result_symbol = INDENT;
             return true;
-        } else if (lexer->eof(lexer)) {
-            // --- popBlock: close all remaining open layouts
-            // the original lexer leaves this job to the parser through error recovery
-            lexer->log(lexer, "!!! EOF with %d open layout", scanner->open_layout.size);
-            if (scanner->open_layout.size > 0) {
-                (void) array_pop(&scanner->open_layout);
-                lexer->log(lexer, "!!! EOF output DEDENT");
-                lexer->result_symbol = DEDENT;
-                return true;
-            } else {
-                return false;
-            }
         } else if (lst == LEX_STATE_BOL) {
             lexer->log(lexer, "!!! BOL");
             // --- offsideRule: getOffside of the first token on this line
