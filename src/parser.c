@@ -12653,7 +12653,7 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
       END_STATE();
     case 85:
       if (lookahead == '"') ADVANCE(332);
-      if (lookahead == '\\') ADVANCE(242);
+      if (lookahead == '\\') ADVANCE(247);
       if (lookahead != 0) ADVANCE(85);
       END_STATE();
     case 86:
@@ -13245,7 +13245,7 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
       if (lookahead == '#') ADVANCE(381);
       if (lookahead == ')') ADVANCE(315);
       if (lookahead == '\\') ADVANCE(222);
-      if (lookahead == '_') ADVANCE(245);
+      if (lookahead == '_') ADVANCE(244);
       if (lookahead == 'm') ADVANCE(472);
       if (lookahead == '{') ADVANCE(125);
       if (('\t' <= lookahead && lookahead <= '\r') ||
@@ -13263,7 +13263,7 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
       if (lookahead == '.') ADVANCE(488);
       if (lookahead == ':') ADVANCE(291);
       if (lookahead == '\\') ADVANCE(215);
-      if (lookahead == '_') ADVANCE(245);
+      if (lookahead == '_') ADVANCE(244);
       if (lookahead == '{') ADVANCE(376);
       if (lookahead == 0x2983) ADVANCE(326);
       if (('\t' <= lookahead && lookahead <= '\r') ||
@@ -13294,7 +13294,7 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
       if (lookahead == '#') ADVANCE(381);
       if (lookahead == '.') ADVANCE(488);
       if (lookahead == '\\') ADVANCE(229);
-      if (lookahead == '_') ADVANCE(245);
+      if (lookahead == '_') ADVANCE(244);
       if (lookahead == '{') ADVANCE(125);
       if (lookahead == '}') ADVANCE(378);
       if (('\t' <= lookahead && lookahead <= '\r') ||
@@ -13309,7 +13309,7 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
       if (lookahead == '#') ADVANCE(381);
       if (lookahead == '.') ADVANCE(488);
       if (lookahead == '\\') ADVANCE(221);
-      if (lookahead == '_') ADVANCE(245);
+      if (lookahead == '_') ADVANCE(244);
       if (lookahead == '{') ADVANCE(125);
       if (lookahead == 0x2984) ADVANCE(329);
       if (('\t' <= lookahead && lookahead <= '\r') ||
@@ -13341,7 +13341,7 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
       if (lookahead == '#') ADVANCE(381);
       if (lookahead == '=') ADVANCE(294);
       if (lookahead == '\\') ADVANCE(224);
-      if (lookahead == '_') ADVANCE(245);
+      if (lookahead == '_') ADVANCE(244);
       if (lookahead == '{') ADVANCE(125);
       if (('\t' <= lookahead && lookahead <= '\r') ||
           lookahead == ' ') SKIP(118);
@@ -13356,7 +13356,7 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
     case 119:
       if (lookahead == '#') ADVANCE(381);
       if (lookahead == '\\') ADVANCE(285);
-      if (lookahead == '_') ADVANCE(245);
+      if (lookahead == '_') ADVANCE(244);
       if (lookahead == '{') ADVANCE(125);
       if (('\t' <= lookahead && lookahead <= '\r') ||
           lookahead == ' ') SKIP(119);
@@ -13375,7 +13375,7 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
       if (lookahead == '#') ADVANCE(382);
       if (lookahead == ';') ADVANCE(485);
       if (lookahead == '\\') ADVANCE(220);
-      if (lookahead == '_') ADVANCE(246);
+      if (lookahead == '_') ADVANCE(245);
       if (lookahead == 'm') ADVANCE(415);
       if (lookahead == '{') ADVANCE(125);
       if (('\t' <= lookahead && lookahead <= '\r') ||
@@ -13446,7 +13446,7 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
       END_STATE();
     case 130:
       if (lookahead == '\\') ADVANCE(285);
-      if (lookahead == '_') ADVANCE(245);
+      if (lookahead == '_') ADVANCE(244);
       if (('\t' <= lookahead && lookahead <= '\r') ||
           lookahead == ' ') SKIP(130);
       if (lookahead != 0 &&
@@ -13458,8 +13458,8 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
           lookahead != '}') ADVANCE(485);
       END_STATE();
     case 131:
-      if (lookahead == '\\') ADVANCE(244);
-      if (lookahead == '_') ADVANCE(247);
+      if (lookahead == '\\') ADVANCE(243);
+      if (lookahead == '_') ADVANCE(246);
       if ((!eof && set_contains(aux_sym__qid_token1_character_set_1, 10, lookahead))) ADVANCE(486);
       END_STATE();
     case 132:
@@ -13477,7 +13477,7 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
       END_STATE();
     case 134:
       if (lookahead == '\\') ADVANCE(230);
-      if (lookahead == '_') ADVANCE(245);
+      if (lookahead == '_') ADVANCE(244);
       if (('\t' <= lookahead && lookahead <= '\r') ||
           lookahead == ' ') SKIP(134);
       if (lookahead != 0 &&
@@ -14137,29 +14137,28 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
       if (lookahead == '}') ADVANCE(323);
       END_STATE();
     case 242:
-      if (lookahead == '\n' ||
-          lookahead == '.') ADVANCE(85);
-      END_STATE();
-    case 243:
       if (('0' <= lookahead && lookahead <= '9') ||
           ('A' <= lookahead && lookahead <= 'F') ||
           ('a' <= lookahead && lookahead <= 'f')) ADVANCE(509);
       END_STATE();
-    case 244:
+    case 243:
       if (lookahead != 0 &&
           (lookahead < '\t' || '\r' < lookahead) &&
           lookahead != ' ' &&
           (lookahead < 'A' || 'Z' < lookahead) &&
           (lookahead < 'a' || 'z' < lookahead)) ADVANCE(486);
       END_STATE();
-    case 245:
+    case 244:
       if ((!eof && set_contains(sym_id_character_set_2, 10, lookahead))) ADVANCE(485);
       END_STATE();
-    case 246:
+    case 245:
       if ((!eof && set_contains(sym_id_character_set_2, 10, lookahead))) ADVANCE(428);
       END_STATE();
-    case 247:
+    case 246:
       if ((!eof && set_contains(sym_id_character_set_2, 10, lookahead))) ADVANCE(486);
+      END_STATE();
+    case 247:
+      if (lookahead != 0) ADVANCE(85);
       END_STATE();
     case 248:
       if (eof) ADVANCE(274);
@@ -16097,7 +16096,7 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
       END_STATE();
     case 507:
       ACCEPT_TOKEN(aux_sym_integer_token1);
-      if (lookahead == 'x') ADVANCE(243);
+      if (lookahead == 'x') ADVANCE(242);
       if (('0' <= lookahead && lookahead <= '9')) ADVANCE(508);
       END_STATE();
     case 508:
