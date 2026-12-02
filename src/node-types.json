@@ -1618,7 +1618,22 @@
   {
     "type": "pragma",
     "named": true,
-    "fields": {}
+    "fields": {
+      "code": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "#-}",
+            "named": false
+          },
+          {
+            "type": "{-#",
+            "named": false
+          }
+        ]
+      }
+    }
   },
   {
     "type": "primitive",

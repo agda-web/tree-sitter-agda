@@ -471,11 +471,11 @@ module.exports = grammar({
     // //////////////////////////////////////////////////////////////////////
 
     _pragma_part: _ => token(choice(
-      seq('"', /(\\.|[^\\"\n])*/, '"'),
-      /[^ \v\t\r\n"]+/,
+      seq('"', /(\\[.\n]|[^\\"])*/, '"'),
+      /[^ \t\n\f\v\r"]+/,
     )),
 
-    _fpragma_part: _ => token(/[^ \v\t\r\n]+/),
+    _fpragma_part: _ => token(/[^ \t\n\f\v\r]+/),
 
     _fpragma: $ => repeat1(choice(
       $._fpragma_part,
@@ -488,7 +488,10 @@ module.exports = grammar({
       choice(
         repeat1($._pragma_part),
         seq('COMPILE', repeat1($._fpragma_part)),
-        seq('FOREIGN', $._fpragma),
+        seq('FOREIGN',
+          field('backend', $._fpragma_part),
+          field('code', $._fpragma),
+        ),
       ),
       '#-}',
       $._pragma_vclose,

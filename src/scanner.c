@@ -118,18 +118,15 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
     Scanner *scanner = (Scanner *)payload;
 
     if (valid_symbols[LET_VOPEN]) {
-        lexer->log(lexer, "!!! Emit LET_VOPEN");
         lexer->result_symbol = LET_VOPEN;
         return true;
     }
     if (valid_symbols[WITH_VOPEN]) {
-        lexer->log(lexer, "!!! Emit WITH_VOPEN");
         lexer->result_symbol = WITH_VOPEN;
         return true;
     }
 
     if (valid_symbols[PRAGMA_VCLOSE]) {
-        lexer->log(lexer, "!!! Emit PRAGMA_VCLOSE");
         (void) array_pop(&scanner->lex_state);
         lexer->result_symbol = PRAGMA_VCLOSE;
         return true;
@@ -147,16 +144,15 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
 
         LexState lst = cur_lex_state(scanner);
 
-        // hopefully pragma can be parsed entirely by internal scanner
+        // TODO: to avoid the complexity of "#-}" lookahead,
+        // hopefully pragma can be approximately parsed entirely by internal scanner
+        // note that (f)pragma's whitespace eating behavior is slightly different
         if (lst == LEX_STATE_PRAGMA) {
             return false;
         }
 
-
-        while (
-            lexer->lookahead == ' ' ||
-            lexer->lookahead == '\v' ||
-            lexer->lookahead == '\r') {
+        while (lexer->lookahead == ' ' || lexer->lookahead == '\f' ||
+               lexer->lookahead == '\v' || lexer->lookahead == '\r') {
             skip(lexer);
         }
         lexer->mark_end(lexer);
@@ -220,7 +216,6 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
 
                 // not a pragma -> a block comment
                 if (lexer->lookahead != '#') {
-                    lexer->log(lexer, "!!! Meet block comment begin");
                     nestedComment(lexer);
                     return true;
                 } else if (lst == LEX_STATE_NORMAL) {
@@ -240,7 +235,6 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
             lexer->log(lexer, "!!! EOF with %d open layout", scanner->open_layout.size);
             if (scanner->open_layout.size > 0) {
                 (void) array_pop(&scanner->open_layout);
-                lexer->log(lexer, "!!! EOF output DEDENT");
                 lexer->result_symbol = DEDENT;
                 return true;
             } else if (lst == LEX_STATE_NORMAL) {
@@ -359,13 +353,11 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
                 // --- popBlock
                 (void) array_pop(&scanner->open_layout);
                 lexer->result_symbol = DEDENT;
-                lexer->log(lexer, "!!! bol emits DEDENT");
                 return true;
             } else {
                 (void) array_pop(&scanner->lex_state);
                 if (x == n) {
                     lexer->result_symbol = NEWLINE;
-                    lexer->log(lexer, "!!! bol emits NEWLINE");
                     return true;
                 } else {
                     // x > n; this branch may be problematic since it does not emit a token and reenters with an unknown lex state
