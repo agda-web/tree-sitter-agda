@@ -117,11 +117,6 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
                                             const bool *valid_symbols) {
     Scanner *scanner = (Scanner *)payload;
 
-    if (valid_symbols[DUMMY]) {
-        // in error recovery, do nothing
-        return false;
-    }
-
     if (valid_symbols[LET_VOPEN]) {
         lexer->log(lexer, "!!! Emit LET_VOPEN");
         lexer->result_symbol = LET_VOPEN;
@@ -133,13 +128,16 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
         return true;
     }
 
-    lexer->log(lexer, "!!! PRAGMA_VCLOSE? %d", valid_symbols[PRAGMA_VCLOSE]);
-
     if (valid_symbols[PRAGMA_VCLOSE]) {
         lexer->log(lexer, "!!! Emit PRAGMA_VCLOSE");
         (void) array_pop(&scanner->lex_state);
         lexer->result_symbol = PRAGMA_VCLOSE;
         return true;
+    }
+
+    if (valid_symbols[DUMMY]) {
+        // in error recovery, do nothing
+        return false;
     }
 
     while (true) {

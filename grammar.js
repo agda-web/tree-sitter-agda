@@ -487,7 +487,8 @@ module.exports = grammar({
       alias($._pragma_open, '{-#'),
       choice(
         repeat1($._pragma_part),
-        seq(choice('FOREIGN', 'COMPILE'), $._fpragma),
+        seq('COMPILE', repeat1($._fpragma_part)),
+        seq('FOREIGN', $._fpragma),
       ),
       '#-}',
       $._pragma_vclose,

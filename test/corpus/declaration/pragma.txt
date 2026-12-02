@@ -22,7 +22,7 @@ Nested foreign pragmas
 ==================
 
 {-# FOREIGN GHC Hello = " {-# FOREIGN GHC Nonsense = () #-} " #-}
-{-# COMPILE JS World = " {-# FIXME: this is not allowed in Agda #-} " #-}
+{-# COMPILE JS World = " cannot contain pragma open " #-}
 
 ---
 

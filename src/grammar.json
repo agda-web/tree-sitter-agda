@@ -1932,17 +1932,24 @@
               "type": "SEQ",
               "members": [
                 {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "STRING",
-                      "value": "FOREIGN"
-                    },
-                    {
-                      "type": "STRING",
-                      "value": "COMPILE"
-                    }
-                  ]
+                  "type": "STRING",
+                  "value": "COMPILE"
+                },
+                {
+                  "type": "REPEAT1",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_fpragma_part"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "FOREIGN"
                 },
                 {
                   "type": "SYMBOL",
