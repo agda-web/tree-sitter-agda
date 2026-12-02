@@ -35,6 +35,10 @@ module.exports = grammar({
     $._with_vclose,
   ],
 
+  reserved: {
+    global: _ => ['{-#', '#-}'],
+  },
+
   rules: {
     source_file: $ => seq(
       $._indent,
@@ -466,16 +470,26 @@ module.exports = grammar({
     // Declaration: Pragma
     // //////////////////////////////////////////////////////////////////////
 
+    _pragma_part: _ => token(choice(
+      seq('"', /(\\.|[^\\"\n])*/, '"'),
+      /[^ \v\t\r\n"]+/,
+    )),
+
+    _fpragma_part: _ => token(/[^ \v\t\r\n]+/),
+
+    _fpragma: $ => repeat1(choice(
+      $._fpragma_part,
+      seq('{-#', optional($._fpragma), '#-}'),
+    )),
+
     // Pragma / DeclarationPragma
     pragma: $ => seq(
-      $._pragma_open,
-      token(seq(
-        repeat(choice(
-          /[^#]/,
-          /#[^-]/,
-          /#\-[^}]/,
-        )),
-        '#-}')),
+      alias($._pragma_open, '{-#'),
+      choice(
+        repeat1($._pragma_part),
+        seq(choice('FOREIGN', 'COMPILE'), $._fpragma),
+      ),
+      '#-}',
       $._pragma_vclose,
     ),
 

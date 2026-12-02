@@ -16,3 +16,16 @@ Pragmas
     (pragma)
     (pragma)
     (pragma))
+
+==================
+Nested foreign pragmas
+==================
+
+{-# FOREIGN GHC Hello = " {-# FOREIGN GHC Nonsense = () #-} " #-}
+{-# COMPILE JS World = " {-# FIXME: this is not allowed in Agda #-} " #-}
+
+---
+
+(source_file
+    (pragma)
+    (pragma))

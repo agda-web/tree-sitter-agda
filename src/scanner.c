@@ -25,6 +25,7 @@ typedef enum {
     LEX_STATE_LAYOUT,
     LEX_STATE_BOL,
     LEX_STATE_EMPTY_LAYOUT,
+    LEX_STATE_PRAGMA,
 } LexState;
 
 static const char* lex_state_names[] = {
@@ -32,6 +33,7 @@ static const char* lex_state_names[] = {
     "LAYOUT",
     "BOL",
     "EMP_LAY",
+    "PRAGMA",
 };
 
 typedef struct {
@@ -131,6 +133,8 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
         return true;
     }
 
+    lexer->log(lexer, "!!! PRAGMA_VCLOSE? %d", valid_symbols[PRAGMA_VCLOSE]);
+
     if (valid_symbols[PRAGMA_VCLOSE]) {
         lexer->log(lexer, "!!! Emit PRAGMA_VCLOSE");
         (void) array_pop(&scanner->lex_state);
@@ -145,8 +149,18 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
 
         LexState lst = cur_lex_state(scanner);
 
-        // NORMAL/BOL/LAYOUT/EMPTY_LAYOUT
-        while (lexer->lookahead == ' ') skip(lexer);
+        // hopefully pragma can be parsed entirely by internal scanner
+        if (lst == LEX_STATE_PRAGMA) {
+            return false;
+        }
+
+
+        while (
+            lexer->lookahead == ' ' ||
+            lexer->lookahead == '\v' ||
+            lexer->lookahead == '\r') {
+            skip(lexer);
+        }
         lexer->mark_end(lexer);
 
         // we lookahead at most 2 char
@@ -215,13 +229,13 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
                     advance(lexer);
                     lexer->mark_end(lexer);
                     lexer->result_symbol = PRAGMA_OPEN;
-                    // FIXME: add a PRAGMA state
-                    array_push(&scanner->lex_state, LEX_STATE_NORMAL);
+                    array_push(&scanner->lex_state, LEX_STATE_PRAGMA);
                     return true;
                 }  // else fallthrough
             }
         }
 
+        // NORMAL/BOL/LAYOUT/EMPTY_LAYOUT
         if (lexer->eof(lexer)) {
             // --- popBlock: close all remaining open layouts
             // the original lexer leaves this job to the parser through error recovery

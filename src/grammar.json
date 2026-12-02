@@ -1833,37 +1833,69 @@
         }
       ]
     },
-    "pragma": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "_pragma_open"
-        },
-        {
-          "type": "TOKEN",
-          "content": {
+    "_pragma_part": {
+      "type": "TOKEN",
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
             "type": "SEQ",
             "members": [
               {
-                "type": "REPEAT",
-                "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "PATTERN",
-                      "value": "[^#]"
-                    },
-                    {
-                      "type": "PATTERN",
-                      "value": "#[^-]"
-                    },
-                    {
-                      "type": "PATTERN",
-                      "value": "#\\-[^}]"
-                    }
-                  ]
-                }
+                "type": "STRING",
+                "value": "\""
+              },
+              {
+                "type": "PATTERN",
+                "value": "(\\\\.|[^\\\\\"\\n])*"
+              },
+              {
+                "type": "STRING",
+                "value": "\""
+              }
+            ]
+          },
+          {
+            "type": "PATTERN",
+            "value": "[^ \\v\\t\\r\\n\"]+"
+          }
+        ]
+      }
+    },
+    "_fpragma_part": {
+      "type": "TOKEN",
+      "content": {
+        "type": "PATTERN",
+        "value": "[^ \\v\\t\\r\\n]+"
+      }
+    },
+    "_fpragma": {
+      "type": "REPEAT1",
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "_fpragma_part"
+          },
+          {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "STRING",
+                "value": "{-#"
+              },
+              {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "_fpragma"
+                  },
+                  {
+                    "type": "BLANK"
+                  }
+                ]
               },
               {
                 "type": "STRING",
@@ -1871,6 +1903,58 @@
               }
             ]
           }
+        ]
+      }
+    },
+    "pragma": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_pragma_open"
+          },
+          "named": false,
+          "value": "{-#"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "REPEAT1",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_pragma_part"
+              }
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": "FOREIGN"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "COMPILE"
+                    }
+                  ]
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_fpragma"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "STRING",
+          "value": "#-}"
         },
         {
           "type": "SYMBOL",
@@ -5354,5 +5438,16 @@
   ],
   "inline": [],
   "supertypes": [],
-  "reserved": {}
+  "reserved": {
+    "global": [
+      {
+        "type": "STRING",
+        "value": "{-#"
+      },
+      {
+        "type": "STRING",
+        "value": "#-}"
+      }
+    ]
+  }
 }

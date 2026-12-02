@@ -2742,6 +2742,14 @@
     "named": false
   },
   {
+    "type": "COMPILE",
+    "named": false
+  },
+  {
+    "type": "FOREIGN",
+    "named": false
+  },
+  {
     "type": "Prop",
     "named": false
   },
