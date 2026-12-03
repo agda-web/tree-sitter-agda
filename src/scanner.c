@@ -84,7 +84,8 @@ static void nestedComment(TSLexer *lexer) {
         }
     }
     lexer->mark_end(lexer);
-    lexer->result_symbol = COMMENT;
+    // might reach EOF before closing a comment
+    lexer->result_symbol = depth == 0 ? COMMENT : DUMMY;
 }
 
 static void confirmTentativeBlocks(Scanner *scanner, uint32_t mcol) {
