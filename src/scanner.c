@@ -8,9 +8,9 @@
 enum TokenType {
     DUMMY,  // also works as an error sentinel
     COMMENT,
-    NEWLINE,
-    INDENT,
-    DEDENT,
+    VSEMI,
+    VOPEN,
+    VCLOSE,
     PRAGMA_OPEN,
     PRAGMA_VCLOSE,
     // to recognize patterns "let ... (in ...)" and "with ... (in ...)"
@@ -140,8 +140,8 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
 
     while (true) {
         assert(scanner->lex_state.size > 0);
-        lexer->log(lexer, "!!! Enter loop with lex state len %u, top %-6s, can indent? %d, can dedent? %d, lookahead=%d",
-            scanner->lex_state.size, lex_state_names[cur_lex_state(scanner)], valid_symbols[INDENT], valid_symbols[DEDENT], lexer->lookahead);
+        lexer->log(lexer, "!!! Enter loop with lex state len %u, top %-6s, layout can open? %d, can close? %d, lookahead=%d",
+            scanner->lex_state.size, lex_state_names[cur_lex_state(scanner)], valid_symbols[VOPEN], valid_symbols[VCLOSE], lexer->lookahead);
 
         LexState lst = cur_lex_state(scanner);
 
@@ -164,7 +164,7 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
         uint32_t column_lookahead = 0;
 
         if (lookahead0 == '\n') {
-            if (lst == LEX_STATE_NORMAL) {
+            if (lst == LEX_STATE_NORMAL && !valid_symbols[VOPEN]) {
                 lexer->log(lexer, "!!! NORMAL && peeked '\\n'");
                 array_push(&scanner->lex_state, LEX_STATE_BOL);
                 // the BOL state will revisit the '\n' char
@@ -230,31 +230,17 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
         }
 
         // NORMAL/BOL/LAYOUT/EMPTY_LAYOUT
-        if (lexer->eof(lexer)) {
-            // --- popBlock: close all remaining open layouts
-            // the original lexer leaves this job to the parser through error recovery
-            lexer->log(lexer, "!!! EOF with %d open layout", scanner->open_layout.size);
-            if (scanner->open_layout.size > 0) {
-                (void) array_pop(&scanner->open_layout);
-                lexer->result_symbol = DEDENT;
-                return true;
-            } else if (lst == LEX_STATE_NORMAL) {
-                // FIXME: emit a dummy token
-                return false;
-            }
-        }
-
         if (lst == LEX_STATE_NORMAL) {
 
             // detect layout keyword via an expected extra vopen token
-            if (valid_symbols[INDENT]) {
+            if (valid_symbols[VOPEN]) {
                 // --- withLayout -> enterLayout
                 // but without processing the keyword token
                 lexer->log(lexer, "!!! NORMAL & can indent, switch to LAYOUT");
                 array_push(&scanner->lex_state, LEX_STATE_LAYOUT);
                 continue;
 
-            // special case lexing the token "in" and triggering a dedent;
+            // special case lexing the token "in" and closing a layout;
             } else if (lookahead0 == 'i') {
                 if (column_lookahead == 0) {
                     advance(lexer);
@@ -289,7 +275,9 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
             }
 
             // only in normal mode we can fallback to internal lexer
-            return false;
+            if (!lexer->eof(lexer)) {
+                return false;
+            }
         }
 
         // taking epsilon-moves
@@ -298,10 +286,12 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
             // --- emptyLayout
             (void) array_pop(&scanner->lex_state);
             array_push(&scanner->lex_state, LEX_STATE_BOL);
-            lexer->result_symbol = DEDENT;
+            lexer->result_symbol = VCLOSE;
             return true;
-        } else if (lst == LEX_STATE_LAYOUT) {
-            lexer->log(lexer, "!!! LAYOUT && peeked NOT '\\n', newLayoutBlock: prev layout size %u", scanner->open_layout.size);
+        }
+
+        if (lst == LEX_STATE_LAYOUT && valid_symbols[VOPEN]) {
+            lexer->log(lexer, "!!! LAYOUT, newLayoutBlock: prev layout size %u", scanner->open_layout.size);
             // --- endWith newLayoutBlock
             //   1. popLexState
             (void) array_pop(&scanner->lex_state);
@@ -338,11 +328,25 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
             }
 
             //   2-4. emit vopen
-            assert(valid_symbols[INDENT]);
-            lexer->result_symbol = INDENT;
+            lexer->result_symbol = VOPEN;
             return true;
-        } else if (lst == LEX_STATE_BOL) {
-            lexer->log(lexer, "!!! BOL");
+        }
+
+        if (lexer->eof(lexer)) {
+            // --- popBlock: close all remaining open layouts
+            // the original lexer leaves this job to the parser through error recovery
+            lexer->log(lexer, "!!! EOF with %d open layout", scanner->open_layout.size);
+            if (scanner->open_layout.size > 0) {
+                (void) array_pop(&scanner->open_layout);
+                lexer->result_symbol = VCLOSE;
+                return true;
+            } else if (lst == LEX_STATE_NORMAL) {
+                // FIXME: emit a dummy token
+                return false;
+            }
+        }
+
+        if (lst == LEX_STATE_BOL) {
             // --- offsideRule: getOffside of the first token on this line
             uint32_t x = lexer_get_column(lexer) - column_lookahead;
             lexer->log(lexer, "!!! BOL scanner->open_layout.size: %d", scanner->open_layout.size);
@@ -353,22 +357,22 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
                 assert(scanner->open_layout.size > 0);
                 // --- popBlock
                 (void) array_pop(&scanner->open_layout);
-                lexer->result_symbol = DEDENT;
+                lexer->result_symbol = VCLOSE;
                 return true;
             } else {
                 (void) array_pop(&scanner->lex_state);
                 if (x == n) {
-                    lexer->result_symbol = NEWLINE;
+                    lexer->result_symbol = VSEMI;
                     return true;
                 } else {
                     // x > n; this branch may be problematic since it does not emit a token and reenters with an unknown lex state
                     continue;
                 }
             }
-        } else {
-            // the above should have handled all lex states
-            assert(false);
         }
+
+        // the above should have handled all lex states
+        assert(false);
     }
 
     return false;

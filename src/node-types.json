@@ -600,7 +600,7 @@
     "named": true,
     "fields": {},
     "children": {
-      "multiple": true,
+      "multiple": false,
       "required": false,
       "types": [
         {
@@ -2793,10 +2793,6 @@
     "named": false
   },
   {
-    "type": "codata",
-    "named": false
-  },
-  {
     "type": "coinductive",
     "named": false
   },
@@ -2871,6 +2867,10 @@
   },
   {
     "type": "instance",
+    "named": false
+  },
+  {
+    "type": "interleaved",
     "named": false
   },
   {
