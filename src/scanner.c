@@ -13,9 +13,6 @@ enum TokenType {
     VCLOSE,
     PRAGMA_OPEN,
     PRAGMA_VCLOSE,
-    // to recognize patterns "let ... (in ...)" and "with ... (in ...)"
-    LET_BEGIN,
-    LET_VCLOSE_IN,
     WITH_BEGIN,
     KEYWORD_IN,
 };
@@ -118,10 +115,6 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
                                             const bool *valid_symbols) {
     Scanner *scanner = (Scanner *)payload;
 
-    if (valid_symbols[LET_BEGIN]) {
-        lexer->result_symbol = LET_BEGIN;
-        return true;
-    }
     if (valid_symbols[WITH_BEGIN]) {
         lexer->result_symbol = WITH_BEGIN;
         return true;
@@ -159,6 +152,7 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
         lexer->mark_end(lexer);
 
         // we lookahead at most 2 char
+        bool is_eof = lexer->eof(lexer);
         int32_t lookahead0 = lexer->lookahead;
         int32_t lookahead1 = 0;
         uint32_t column_lookahead = 0;
@@ -179,11 +173,9 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
 
         if (lookahead0 == '-') {
             // comment can be added anywhere in the syntax tree
-            if (column_lookahead == 0) {
-                advance(lexer);
-                lookahead1 = lexer->lookahead;
-                column_lookahead = 1;
-            }
+            advance(lexer);
+            lookahead1 = lexer->lookahead;
+            column_lookahead = 1;
             if (lookahead1 == '-') {
                 // return false;
                 advance(lexer);
@@ -206,11 +198,9 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
         }
 
         if (lookahead0 == '{') {
-            if (column_lookahead == 0) {
-                advance(lexer);
-                lookahead1 = lexer->lookahead;
-                column_lookahead = 1;
-            }
+            advance(lexer);
+            lookahead1 = lexer->lookahead;
+            column_lookahead = 1;
             if (lookahead1 == '-') {
                 advance(lexer);
                 column_lookahead = 2;
@@ -239,38 +229,37 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
                 lexer->log(lexer, "!!! NORMAL & can indent, switch to LAYOUT");
                 array_push(&scanner->lex_state, LEX_STATE_LAYOUT);
                 continue;
+            }
 
             // special case lexing the token "in" and closing a layout
-            } else if (lookahead0 == 'i') {
-                if (column_lookahead == 0) {
-                    advance(lexer);
-                    lookahead1 = lexer->lookahead;
-                    column_lookahead = 1;
-                }
+            if (lookahead0 == 'i') {
+                advance(lexer);
+                lookahead1 = lexer->lookahead;
+                // column_lookahead = 1;  // not used anymore in this branch
                 if (lookahead1 != 'n') {
                     return false;
                 }
                 advance(lexer);
-                column_lookahead = 2;
+                // column_lookahead = 2;  // not used anymore in this branch
                 if (!can_delimit_agda_id(lexer->lookahead)) {
                     return false;
                 }
-                lexer->mark_end(lexer);
 
                 // with ... in, or let ... in that does not need a layout close
                 if (valid_symbols[KEYWORD_IN]) {
                     lexer->log(lexer, "!!! NORMAL & tokenized 'in': a plain keyword");
+                    lexer->mark_end(lexer);
                     lexer->result_symbol = KEYWORD_IN;
                     return true;
                 }
 
                 // let ... "in" whose "in" should also close a layout
-                if (valid_symbols[LET_VCLOSE_IN]) {
+                if (valid_symbols[VCLOSE] && scanner->open_layout.size > 0) {
                     // Agda seems to handle this via an error token, but I cannot replicate the exact behavior in tree-sitter
                     lexer->log(lexer, "!!! NORMAL & tokenized 'in': closing a \"let\" block (# open layout=%d)", scanner->open_layout.size);
-                    assert(scanner->open_layout.size > 0);
+                    // assert(scanner->open_layout.size > 0);
                     (void) array_pop(&scanner->open_layout);
-                    lexer->result_symbol = LET_VCLOSE_IN;
+                    lexer->result_symbol = VCLOSE;
                     return true;
                 }
 
@@ -279,7 +268,7 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
             }
 
             // only in normal mode we can fallback to internal lexer
-            if (!lexer->eof(lexer)) {
+            if (!is_eof) {
                 return false;
             }
         }
@@ -336,7 +325,7 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
             return true;
         }
 
-        if (lexer->eof(lexer)) {
+        if (is_eof) {
             // --- popBlock: close all remaining open layouts
             // the original lexer leaves this job to the parser through error recovery
             lexer->log(lexer, "!!! EOF with %d open layout", scanner->open_layout.size);
@@ -370,6 +359,7 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
                     return true;
                 } else {
                     // x > n; this branch may be problematic since it does not emit a token and reenters with an unknown lex state
+                    if (column_lookahead != 0) return false;
                     continue;
                 }
             }

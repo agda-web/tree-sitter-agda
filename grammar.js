@@ -29,8 +29,6 @@ module.exports = grammar({
     $._vclose,
     $._pragma_open,
     $._pragma_vclose,
-    $._let_begin,
-    $._let_vclose_in,
     $._with_begin,
     $._keyword_in,
   ],
@@ -718,19 +716,12 @@ module.exports = grammar({
     // ForallBindings
     forall: $ => seq($._FORALL, $._typed_untyped_bindings, $._ARROW, $.expr),
 
-    let: $ => seq(
+    let: $ => prec.right(seq(
       'let',
-      $._let_begin,
-      $._vopen,
-      $._declarations1,
-      // vclose + LetBody
-      // contributed by @kamysh, see:
-      // https://github.com/tree-sitter/tree-sitter-agda/pull/27#issuecomment-7715334256
-      choice(
-        seq($._vclose, optional(seq(alias($._keyword_in, 'in'), $.expr))),
-        seq(alias($._let_vclose_in, 'in'), $.expr),
-      ),
-    ),
+      $._declarations,
+      // LetBody
+      optional(seq(alias($._keyword_in, 'in'), $.expr)),
+    )),
 
     // LamBindings
     lambda: $ => seq(
@@ -812,7 +803,7 @@ module.exports = grammar({
     // DoWhere
     do_where: $ => seq(
       'where',
-      $._lambda_clauses,
+      layout($, $._lambda_clauses),
     ),
 
     // RecordAssignments
