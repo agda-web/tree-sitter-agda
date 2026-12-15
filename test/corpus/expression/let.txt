@@ -498,3 +498,28 @@ g = b
     (rhs
       (expr
         (atom (qid))))))
+
+==================
+A let-binder can begin with hyphen ("-")
+==================
+
+f = let -in = a in -in
+
+---
+
+(source_file
+  (function
+    (lhs
+      (atom (qid)))
+    (rhs
+      (expr
+        (let
+          (function
+            (lhs
+              (atom (qid)))
+            (rhs
+              (expr
+                (atom (qid)))))
+          (expr
+            (atom
+              (qid))))))))

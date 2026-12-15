@@ -115,6 +115,11 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
                                             const bool *valid_symbols) {
     Scanner *scanner = (Scanner *)payload;
 
+    if (valid_symbols[DUMMY]) {
+        // in error recovery, do nothing
+        return false;
+    }
+
     if (valid_symbols[WITH_BEGIN]) {
         lexer->result_symbol = WITH_BEGIN;
         return true;
@@ -126,17 +131,21 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
         return true;
     }
 
-    if (valid_symbols[DUMMY]) {
-        // in error recovery, do nothing
-        return false;
-    }
-
     while (true) {
         assert(scanner->lex_state.size > 0);
         lexer->log(lexer, "!!! Enter loop with lex state len %u, top %-6s, layout can open? %d, can close? %d, lookahead=%d",
             scanner->lex_state.size, lex_state_names[cur_lex_state(scanner)], valid_symbols[VOPEN], valid_symbols[VCLOSE], lexer->lookahead);
 
         LexState lst = cur_lex_state(scanner);
+
+        // detect layout keyword via an expected extra vopen token before scanning
+        // any input, to avoid dealing with lookaheads
+        if (lst == LEX_STATE_NORMAL && valid_symbols[VOPEN]) {
+            // --- withLayout -> enterLayout
+            lexer->log(lexer, "!!! NORMAL & can emit vopen, switch to LAYOUT");
+            array_push(&scanner->lex_state, LEX_STATE_LAYOUT);
+            continue;
+        }
 
         // TODO: to avoid the complexity of "#-}" lookahead,
         // hopefully pragma can be approximately parsed entirely by internal scanner
@@ -158,7 +167,7 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
         uint32_t column_lookahead = 0;
 
         if (lookahead0 == '\n') {
-            if (lst == LEX_STATE_NORMAL && !valid_symbols[VOPEN]) {
+            if (lst == LEX_STATE_NORMAL) {
                 lexer->log(lexer, "!!! NORMAL && peeked '\\n'");
                 array_push(&scanner->lex_state, LEX_STATE_BOL);
                 // the BOL state will revisit the '\n' char
@@ -221,16 +230,6 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
 
         // NORMAL/BOL/LAYOUT/EMPTY_LAYOUT
         if (lst == LEX_STATE_NORMAL) {
-
-            // detect layout keyword via an expected extra vopen token
-            if (valid_symbols[VOPEN]) {
-                // --- withLayout -> enterLayout
-                // but without processing the keyword token
-                lexer->log(lexer, "!!! NORMAL & can indent, switch to LAYOUT");
-                array_push(&scanner->lex_state, LEX_STATE_LAYOUT);
-                continue;
-            }
-
             // special case lexing the token "in" and closing a layout
             if (lookahead0 == 'i') {
                 advance(lexer);
@@ -254,7 +253,8 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
                 }
 
                 // let ... "in" whose "in" should also close a layout
-                if (valid_symbols[VCLOSE] && scanner->open_layout.size > 0) {
+                // FIXME: > 1 because we never wants to pop the outermost layout
+                if (valid_symbols[VCLOSE] && scanner->open_layout.size > 1) {
                     // Agda seems to handle this via an error token, but I cannot replicate the exact behavior in tree-sitter
                     lexer->log(lexer, "!!! NORMAL & tokenized 'in': closing a \"let\" block (# open layout=%d)", scanner->open_layout.size);
                     // assert(scanner->open_layout.size > 0);
