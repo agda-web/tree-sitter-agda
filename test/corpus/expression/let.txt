@@ -459,8 +459,7 @@ f x = do
                       (atom (qid))))))))))))
 
 ==================
-Nested let closes each layout exactly once (FIXME)
-:skip
+Nested let ... in with consecutive dedents (contributed by @kamysh)
 ==================
 
 f = let x = let y = a

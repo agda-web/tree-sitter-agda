@@ -240,7 +240,7 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
                 array_push(&scanner->lex_state, LEX_STATE_LAYOUT);
                 continue;
 
-            // special case lexing the token "in" and closing a layout;
+            // special case lexing the token "in" and closing a layout
             } else if (lookahead0 == 'i') {
                 if (column_lookahead == 0) {
                     advance(lexer);
@@ -257,16 +257,6 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
                 }
                 lexer->mark_end(lexer);
 
-                if (valid_symbols[LET_VCLOSE_IN]) {
-                    // let ... in: "let" is also a layout keyword, so we need to close a block.
-                    // Agda seems to handle this via an error token, but I cannot replicate the exact behavior in tree-sitter
-                    lexer->log(lexer, "!!! NORMAL & tokenized 'in': close a \"let\" block (# open layout=%d)", scanner->open_layout.size);
-                    assert(scanner->open_layout.size > 0);
-                    (void) array_pop(&scanner->open_layout);
-                    lexer->result_symbol = LET_VCLOSE_IN;
-                    return true;
-                }
-
                 // with ... in, or let ... in that does not need a layout close
                 if (valid_symbols[KEYWORD_IN]) {
                     lexer->log(lexer, "!!! NORMAL & tokenized 'in': a plain keyword");
@@ -274,7 +264,18 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
                     return true;
                 }
 
-                // else fallthrough
+                // let ... "in" whose "in" should also close a layout
+                if (valid_symbols[LET_VCLOSE_IN]) {
+                    // Agda seems to handle this via an error token, but I cannot replicate the exact behavior in tree-sitter
+                    lexer->log(lexer, "!!! NORMAL & tokenized 'in': closing a \"let\" block (# open layout=%d)", scanner->open_layout.size);
+                    assert(scanner->open_layout.size > 0);
+                    (void) array_pop(&scanner->open_layout);
+                    lexer->result_symbol = LET_VCLOSE_IN;
+                    return true;
+                }
+
+                lexer->log(lexer, "!!! NORMAL & tokenized 'in', but it is not valid here.");
+                return false;
             }
 
             // only in normal mode we can fallback to internal lexer
