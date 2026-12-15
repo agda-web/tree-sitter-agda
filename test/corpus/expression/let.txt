@@ -457,3 +457,45 @@ f x = do
                 (rhs
                     (expr
                       (atom (qid))))))))))))
+
+==================
+Nested let closes each layout exactly once (FIXME)
+:skip
+==================
+
+f = let x = let y = a
+            in y
+    in x
+g = b
+
+---
+
+(source_file
+  (function
+    (lhs
+      (atom (qid)))
+    (rhs
+      (expr
+        (let
+          (function
+            (lhs
+              (atom (qid)))
+            (rhs
+              (expr
+                (let
+                  (function
+                    (lhs
+                      (atom (qid)))
+                    (rhs
+                      (expr
+                        (atom (qid)))))
+                  (expr
+                    (atom (qid)))))))
+          (expr
+            (atom (qid)))))))
+  (function
+    (lhs
+      (atom (qid)))
+    (rhs
+      (expr
+        (atom (qid))))))

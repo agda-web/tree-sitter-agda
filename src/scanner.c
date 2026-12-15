@@ -14,10 +14,10 @@ enum TokenType {
     PRAGMA_OPEN,
     PRAGMA_VCLOSE,
     // to recognize patterns "let ... (in ...)" and "with ... (in ...)"
-    LET_VOPEN,
-    LET_VCLOSE,
-    WITH_VOPEN,
-    WITH_VCLOSE,
+    LET_BEGIN,
+    LET_VCLOSE_IN,
+    WITH_BEGIN,
+    KEYWORD_IN,
 };
 
 typedef enum {
@@ -118,12 +118,12 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
                                             const bool *valid_symbols) {
     Scanner *scanner = (Scanner *)payload;
 
-    if (valid_symbols[LET_VOPEN]) {
-        lexer->result_symbol = LET_VOPEN;
+    if (valid_symbols[LET_BEGIN]) {
+        lexer->result_symbol = LET_BEGIN;
         return true;
     }
-    if (valid_symbols[WITH_VOPEN]) {
-        lexer->result_symbol = WITH_VOPEN;
+    if (valid_symbols[WITH_BEGIN]) {
+        lexer->result_symbol = WITH_BEGIN;
         return true;
     }
 
@@ -257,21 +257,24 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
                 }
                 lexer->mark_end(lexer);
 
-                if (valid_symbols[LET_VCLOSE]) {
+                if (valid_symbols[LET_VCLOSE_IN]) {
                     // let ... in: "let" is also a layout keyword, so we need to close a block.
                     // Agda seems to handle this via an error token, but I cannot replicate the exact behavior in tree-sitter
                     lexer->log(lexer, "!!! NORMAL & tokenized 'in': close a \"let\" block (# open layout=%d)", scanner->open_layout.size);
                     assert(scanner->open_layout.size > 0);
                     (void) array_pop(&scanner->open_layout);
-                    lexer->result_symbol = LET_VCLOSE;
+                    lexer->result_symbol = LET_VCLOSE_IN;
                     return true;
                 }
-                if (valid_symbols[WITH_VCLOSE]) {
-                    // with ... in
-                    lexer->log(lexer, "!!! NORMAL & tokenized 'in': close a \"with\"");
-                    lexer->result_symbol = WITH_VCLOSE;
+
+                // with ... in, or let ... in that does not need a layout close
+                if (valid_symbols[KEYWORD_IN]) {
+                    lexer->log(lexer, "!!! NORMAL & tokenized 'in': a plain keyword");
+                    lexer->result_symbol = KEYWORD_IN;
                     return true;
-                }  // else fallthrough
+                }
+
+                // else fallthrough
             }
 
             // only in normal mode we can fallback to internal lexer

@@ -29,10 +29,10 @@ module.exports = grammar({
     $._vclose,
     $._pragma_open,
     $._pragma_vclose,
-    $._let_vopen,
-    $._let_vclose,
-    $._with_vopen,
-    $._with_vclose,
+    $._let_begin,
+    $._let_vclose_in,
+    $._with_begin,
+    $._keyword_in,
   ],
 
   rules: {
@@ -182,7 +182,7 @@ module.exports = grammar({
     rhs_defn: $ => seq('=', $.expr),
 
     // WHS/WithExpressions
-    with_expressions: $ => seq('with', $._with_vopen, alias($._with_exprs, $.expr)),
+    with_expressions: $ => seq('with', $._with_begin, alias($._with_exprs, $.expr)),
 
     // WHS/UnnamedWithExprs
     rewrite_equations: $ => seq('rewrite', $._unnamed_with_exprs),
@@ -645,7 +645,7 @@ module.exports = grammar({
     // WithExprs
     _with_exprs: $ => seq(
       $._atoms,
-      optional(seq(alias($._with_vclose, 'in'), $.id)),
+      optional(seq(alias($._keyword_in, 'in'), $.id)),
       optional(seq('|', $._with_exprs)),
     ),
 
@@ -718,23 +718,18 @@ module.exports = grammar({
     // ForallBindings
     forall: $ => seq($._FORALL, $._typed_untyped_bindings, $._ARROW, $.expr),
 
-    // LetBody
-    let: $ => prec.right(1, seq(
+    let: $ => seq(
       'let',
-      $._let_vopen,
+      $._let_begin,
       $._vopen,
       $._declarations1,
+      // vclose + LetBody
+      // contributed by @kamysh, see:
+      // https://github.com/tree-sitter/tree-sitter-agda/pull/27#issuecomment-7715334256
       choice(
-        $._vclose,
-        $._let_body,
+        seq($._vclose, optional(seq(alias($._keyword_in, 'in'), $.expr))),
+        seq(alias($._let_vclose_in, 'in'), $.expr),
       ),
-    )),
-
-    _let_body: $ => seq(
-      // dedent can still be triggered via layout
-      optional($._vclose),
-      alias($._let_vclose, 'in'),
-      $.expr,
     ),
 
     // LamBindings
