@@ -27,6 +27,10 @@
           "named": true
         },
         {
+          "type": "constructor",
+          "named": true
+        },
+        {
           "type": "data",
           "named": true
         },
@@ -44,10 +48,6 @@
         },
         {
           "type": "generalize",
-          "named": true
-        },
-        {
-          "type": "import",
           "named": true
         },
         {
@@ -245,6 +245,109 @@
     "fields": {}
   },
   {
+    "type": "constructor",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "abstract",
+          "named": true
+        },
+        {
+          "type": "constructor",
+          "named": true
+        },
+        {
+          "type": "data",
+          "named": true
+        },
+        {
+          "type": "data_signature",
+          "named": true
+        },
+        {
+          "type": "fields",
+          "named": true
+        },
+        {
+          "type": "function",
+          "named": true
+        },
+        {
+          "type": "generalize",
+          "named": true
+        },
+        {
+          "type": "infix",
+          "named": true
+        },
+        {
+          "type": "instance",
+          "named": true
+        },
+        {
+          "type": "macro",
+          "named": true
+        },
+        {
+          "type": "module",
+          "named": true
+        },
+        {
+          "type": "module_macro",
+          "named": true
+        },
+        {
+          "type": "mutual",
+          "named": true
+        },
+        {
+          "type": "open",
+          "named": true
+        },
+        {
+          "type": "pattern",
+          "named": true
+        },
+        {
+          "type": "postulate",
+          "named": true
+        },
+        {
+          "type": "pragma",
+          "named": true
+        },
+        {
+          "type": "primitive",
+          "named": true
+        },
+        {
+          "type": "private",
+          "named": true
+        },
+        {
+          "type": "record",
+          "named": true
+        },
+        {
+          "type": "record_signature",
+          "named": true
+        },
+        {
+          "type": "syntax",
+          "named": true
+        },
+        {
+          "type": "unquote_decl",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "data",
     "named": true,
     "fields": {},
@@ -254,6 +357,10 @@
       "types": [
         {
           "type": "abstract",
+          "named": true
+        },
+        {
+          "type": "constructor",
           "named": true
         },
         {
@@ -282,10 +389,6 @@
         },
         {
           "type": "generalize",
-          "named": true
-        },
-        {
-          "type": "import",
           "named": true
         },
         {
@@ -710,6 +813,10 @@
           "named": true
         },
         {
+          "type": "constructor",
+          "named": true
+        },
+        {
           "type": "data",
           "named": true
         },
@@ -727,10 +834,6 @@
         },
         {
           "type": "generalize",
-          "named": true
-        },
-        {
-          "type": "import",
           "named": true
         },
         {
@@ -907,6 +1010,10 @@
           "named": true
         },
         {
+          "type": "constructor",
+          "named": true
+        },
+        {
           "type": "data",
           "named": true
         },
@@ -928,10 +1035,6 @@
         },
         {
           "type": "generalize",
-          "named": true
-        },
-        {
-          "type": "import",
           "named": true
         },
         {
@@ -1062,6 +1165,10 @@
           "named": true
         },
         {
+          "type": "constructor",
+          "named": true
+        },
+        {
           "type": "data",
           "named": true
         },
@@ -1079,10 +1186,6 @@
         },
         {
           "type": "generalize",
-          "named": true
-        },
-        {
-          "type": "import",
           "named": true
         },
         {
@@ -1165,6 +1268,10 @@
           "named": true
         },
         {
+          "type": "constructor",
+          "named": true
+        },
+        {
           "type": "data",
           "named": true
         },
@@ -1182,10 +1289,6 @@
         },
         {
           "type": "generalize",
-          "named": true
-        },
-        {
-          "type": "import",
           "named": true
         },
         {
@@ -1368,6 +1471,10 @@
           "named": true
         },
         {
+          "type": "constructor",
+          "named": true
+        },
+        {
           "type": "data",
           "named": true
         },
@@ -1385,10 +1492,6 @@
         },
         {
           "type": "generalize",
-          "named": true
-        },
-        {
-          "type": "import",
           "named": true
         },
         {
@@ -1525,6 +1628,10 @@
           "named": true
         },
         {
+          "type": "constructor",
+          "named": true
+        },
+        {
           "type": "data",
           "named": true
         },
@@ -1542,10 +1649,6 @@
         },
         {
           "type": "generalize",
-          "named": true
-        },
-        {
-          "type": "import",
           "named": true
         },
         {
@@ -1663,6 +1766,10 @@
           "named": true
         },
         {
+          "type": "constructor",
+          "named": true
+        },
+        {
           "type": "data",
           "named": true
         },
@@ -1680,10 +1787,6 @@
         },
         {
           "type": "generalize",
-          "named": true
-        },
-        {
-          "type": "import",
           "named": true
         },
         {
@@ -1894,6 +1997,10 @@
           "named": true
         },
         {
+          "type": "constructor",
+          "named": true
+        },
+        {
           "type": "data",
           "named": true
         },
@@ -1911,10 +2018,6 @@
         },
         {
           "type": "generalize",
-          "named": true
-        },
-        {
-          "type": "import",
           "named": true
         },
         {
@@ -2163,7 +2266,7 @@
     "fields": {},
     "children": {
       "multiple": true,
-      "required": false,
+      "required": true,
       "types": [
         {
           "type": "attribute",
@@ -2198,6 +2301,10 @@
           "named": true
         },
         {
+          "type": "constructor",
+          "named": true
+        },
+        {
           "type": "data",
           "named": true
         },
@@ -2215,10 +2322,6 @@
         },
         {
           "type": "generalize",
-          "named": true
-        },
-        {
-          "type": "import",
           "named": true
         },
         {
@@ -2398,6 +2501,10 @@
           "named": true
         },
         {
+          "type": "constructor",
+          "named": true
+        },
+        {
           "type": "data",
           "named": true
         },
@@ -2427,10 +2534,6 @@
         },
         {
           "type": "generalize",
-          "named": true
-        },
-        {
-          "type": "import",
           "named": true
         },
         {
@@ -2591,6 +2694,10 @@
           "named": true
         },
         {
+          "type": "constructor",
+          "named": true
+        },
+        {
           "type": "data",
           "named": true
         },
@@ -2608,10 +2715,6 @@
         },
         {
           "type": "generalize",
-          "named": true
-        },
-        {
-          "type": "import",
           "named": true
         },
         {

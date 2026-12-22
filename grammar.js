@@ -90,14 +90,16 @@ module.exports = grammar({
       $.postulate,
       $.primitive,
       $.open,
-      $.import,
       $.module_macro,
       $.module,
       $.pragma,
       $.syntax,
       $.pattern,
       $.unquote_decl,
+      $.constructor,
     ),
+
+    constructor: $ => seq('data', '_', 'where', $._declarations0),
 
     // //////////////////////////////////////////////////////////////////////
     // Declaration: Field
@@ -389,14 +391,25 @@ module.exports = grammar({
     // //////////////////////////////////////////////////////////////////////
 
 
-    open: $ => seq(
-      'open',
-      choice($.import, $.module_name),
-      optional($._atoms),
-      optional($._import_directives),
+    open: $ => choice(
+      seq(
+        choice(
+          seq(optional('open'), $.import),
+          seq('open', $.module_name),
+        ),
+        // OpenArgs
+        optional($._atoms),
+        optional($._import_directives),
+      ),
+      seq(
+        'open',
+        $.module_name,
+        // OpenArgs (i.e. Expr3Curly) conflicts with "{{ ... }}"
+        prec(1, brace_double($._ELLIPSIS)),
+        optional($._import_directives),
+      ),
     ),
     import: $ => seq('import', $.module_name),
-
 
     // ModuleName
     module_name: $ => $._qid,
@@ -680,14 +693,14 @@ module.exports = grammar({
 
     // Expr3
     atom: $ => choice(
-      $._atom_curly,
+      $._expr3_curly,
       $._expr3_no_curly,
     ),
     // Application3 / OpenArgs (=optional)
     _atoms: $ => seq($.atom, optional($._atoms)),
 
     // XXX: missing '{{' Expr4 '}}'
-    _atom_curly: $ => choice(
+    _expr3_curly: $ => choice(
       brace(optional($._expr4)),
       brace_double(optional($._expr4)),
     ),
