@@ -11,6 +11,30 @@ const PAREN = [['(', ')']];
 const integer = /\-?(0x[0-9a-fA-F]+|[0-9]+)/;
 const float = /-?[0-9]+(\.[0-9]+)?([eE][-+]?[0-9]+)?/;
 
+const string = (() => {
+  const text = /[^"\\]*/;
+  const escape = choice(
+    /[abfnrtv\\'"&]/,
+    /\^[@-_]/,
+    // string gap
+    /[ \f\v\n\t\r]+\\/,
+    /NUL|SOH|STX|ETX|EOT|ENQ|ACK|BEL|BS|HT|LF|VT|FF|CR|SO|SI|DLE|DC[1-4]|NAK|SYN|ETB|CAN|EM|SUB|ESC|FS|GS|RS|US|SP|DEL/,
+  );
+
+  return token(seq(
+    '"', text,
+    repeat(choice(
+      // control char escape
+      seq('\\', escape, text),
+      // numeric escapes
+      seq(/\\[0-9]{1,7}/, optional(seq(/[^"\\0-9]/, text))),
+      seq(/\\o[0-7]{1,7}/, optional(seq(/[^"\\0-7]/, text))),
+      seq(/\\x[0-9A-Fa-f]{1,6}/, optional(seq(/[^"\\0-9A-Fa-f]/, text))),
+    )),
+    '"',
+  ));
+})()
+
 module.exports = grammar({
   name: 'agda',
 
@@ -485,7 +509,7 @@ module.exports = grammar({
     // //////////////////////////////////////////////////////////////////////
 
     _pragma_part: _ => token(choice(
-      seq('"', /(?:\\[\s\S]|[^\\"])*/, '"'),
+      string,
       /[^ \t\n\f\v\r"]+/,
     )),
 
@@ -714,7 +738,6 @@ module.exports = grammar({
       $.SetN,
       'quote',
       'quoteTerm',
-      'quoteContext',
       'unquote',
       $.PropN,
       idiom(alias($._unnamed_with_exprs, $.expr)),
@@ -918,7 +941,7 @@ module.exports = grammar({
     // <0,code> @float         { literal LitFloat }
     integer: _ => integer,
     float: _ => token(choice(integer, float)),
-    string: _ => /\".*\"/,
+    string: _ => string,
     literal: _ => choice(
       integer,
       /\".*\"/,
