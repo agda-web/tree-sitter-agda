@@ -670,6 +670,7 @@ module.exports = grammar({
 
     // Expr
     expr: $ => choice(
+      // TeleArrow
       seq($._typed_bindings, $._ARROW, $.expr),
       seq(optional($.attributes), $._atoms, $._ARROW, $.expr),
       prec(-1, $._unnamed_with_exprs), // lowest precedence
@@ -718,11 +719,9 @@ module.exports = grammar({
       alias($.lambda_extended_or_absurd, $.lambda),
       $.forall,
       $.let,
-      $.do,
       $.atom,
-      // this is unused? can remove because 'in' interrupts 'instance'
-      // seq('quoteGoal', $.id, 'in', $.expr),
       seq('tactic', $._atoms),
+      $.do,
     ),
 
     // Expr3
@@ -769,52 +768,58 @@ module.exports = grammar({
       optional(seq(alias($._keyword_in, 'in'), $.expr)),
     )),
 
-    // LamBindings
     lambda: $ => seq(
       $._LAMBDA,
-      $._lambda_bindings,
-      $._ARROW,
+      // LamBindings
+      $._lambda_bindings, $._ARROW,
       $.expr,
     ),
 
-    // LamBinds
+    // LamBinds / AbsurdLamBindings / LamBindsAbsurd
     _lambda_bindings: $ => seq(
       repeat($._typed_untyped_binding),
-      choice(
-        $._typed_untyped_binding,
-        seq('(', ')'),
-        seq('{', '}'),
-        seq('{{', '}}'),
-        seq('⦃', '⦄'),
-      ),
+      $._lambda_bindings_last,
+    ),
+
+    _lambda_bindings_last: $ => choice(
+      $._typed_untyped_binding,
+      paren(), brace(), brace_double(),
     ),
 
     // ExtendedOrAbsurdLam
     lambda_extended_or_absurd: $ => seq(
       $._LAMBDA,
+      optional($.attributes),
       choice(
-        // LamClauses (single non absurd lambda clause)
-        brace($.lambda_clause),
-        // LamClauses
+        // { LamClauses }
         brace($._lambda_clauses),
-        // LamWhereClauses
-        seq('where', layout($, $._lambda_clauses)),
+        seq('where', layout($, $._lambda_where_clauses)),
         // AbsurdLamBindings
         $._lambda_bindings,
       ),
     ),
 
+    // LamWhereClauses
     // bunch of `$._lambda_clause_maybe_absurd` sep by ';'
-    _lambda_clauses: $ => prec.left(seq(
+    _lambda_where_clauses: $ => seq(
       repeat(seq($._lambda_clause_maybe_absurd, $._semi)),
       $._lambda_clause_maybe_absurd,
-    )),
+    ),
 
-    // AbsurdLamBindings | AbsurdLamClause
-    _lambda_clause_maybe_absurd: $ => prec.left(choice(
+    // LamClauses, LamWhereClauses except for a single absurd clause
+    _lambda_clauses: $ => choice(
+      $.lambda_clause,
+      seq(
+        $._lambda_clause_maybe_absurd, $._semi,
+        $._lambda_where_clauses,
+      ),
+    ),
+
+    // LamClause
+    _lambda_clause_maybe_absurd: $ => choice(
       $.lambda_clause_absurd,
       $.lambda_clause,
-    )),
+    ),
 
     // AbsurdLamClause
     lambda_clause_absurd: $ => seq(
@@ -849,7 +854,7 @@ module.exports = grammar({
     // DoWhere
     do_where: $ => seq(
       'where',
-      layout($, $._lambda_clauses),
+      layout($, $._lambda_where_clauses),
     ),
 
     // RecordAssignments
@@ -905,16 +910,26 @@ module.exports = grammar({
     // TypedBinding
     _typed_bindings: $ => repeat1($.typed_binding),
     typed_binding: $ => choice(
-      maybeDotted(choice(
-        paren($._application, ':', $.expr),
-        brace($._binding_ids_and_absurds, ':', $.expr),
-        brace_double($._binding_ids_and_absurds, ':', $.expr),
-      )),
-      paren($.attributes, $._application, ':', $.expr),
-      brace($.attributes, $._binding_ids_and_absurds, ':', $.expr),
-      brace_double($.attributes, $._binding_ids_and_absurds, ':', $.expr),
       paren($.open),
       paren('let', $._declarations),
+
+      maybeDotted(choice(
+        // ( TBindWithHiding )
+        paren($._application, ':', $.expr),
+        // { TBind }
+        brace($._binding_ids_and_absurds, ':', $.expr),
+        // {{ TBind }}
+        brace_double($._binding_ids_and_absurds, ':', $.expr),
+      )),
+
+      maybeDotted(choice(
+        // ( ModalTBindWithHiding )
+        paren($.attributes, $._application, ':', $.expr),
+        // { ModalTBind }
+        brace($.attributes, $._binding_ids_and_absurds, ':', $.expr),
+        // {{ ModalTBind }}
+        brace_double($.attributes, $._binding_ids_and_absurds, ':', $.expr),
+      )),
     ),
 
     // TypedUntypedBindings1
@@ -925,16 +940,30 @@ module.exports = grammar({
     ),
 
     // DomainFreeBinding / DomainFreeBindingAbsurd
-    untyped_binding: $ => choice( // 13 variants
-      maybeDotted(choice(
+    untyped_binding: $ => choice( // 21 variants in 7 groups
+      // no paren
+      maybeDotted(seq(
         $.bid,
-        brace($._binding_ids_and_absurds),
-        brace_double($._binding_ids_and_absurds),
+        // MaybeAsPattern
+        optional(seq('@', $.atom)),
       )),
-      paren($._binding_ids_and_absurds),
-      paren($.attributes, $._binding_ids_and_absurds),
-      brace($.attributes, $._binding_ids_and_absurds),
-      brace_double($.attributes, $._binding_ids_and_absurds),
+
+      // just paren
+      paren($._application),
+      brace($._binding_ids_and_absurds),
+      brace_double($._binding_ids_and_absurds),
+
+      // 2 groups
+      seq(choice('.', '..'), paren($._binding_ids_and_absurds)),
+      seq(choice('.', '..'), brace($._binding_ids_and_absurds)),
+      seq(choice('.', '..'), brace_double($._binding_ids_and_absurds)),
+
+      // 3 groups
+      maybeDotted(choice(
+        paren($.attributes, $._binding_ids_and_absurds),
+        brace($.attributes, $._binding_ids_and_absurds),
+        brace_double($.attributes, $._binding_ids_and_absurds),
+      )),
     ),
 
     // //////////////////////////////////////////////////////////////////////

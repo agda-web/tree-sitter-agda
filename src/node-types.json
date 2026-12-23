@@ -911,6 +911,10 @@
       "required": false,
       "types": [
         {
+          "type": "attributes",
+          "named": true
+        },
+        {
           "type": "expr",
           "named": true
         },
