@@ -260,7 +260,7 @@
         },
         {
           "type": "SYMBOL",
-          "name": "syntax"
+          "name": "syntax_"
         },
         {
           "type": "SYMBOL",
@@ -2185,7 +2185,7 @@
         }
       ]
     },
-    "syntax": {
+    "syntax_": {
       "type": "SEQ",
       "members": [
         {

@@ -125,7 +125,7 @@ module.exports = grammar({
       $.module_macro,
       $.module,
       $.pragma,
-      $.syntax,
+      $.syntax_,
       $.pattern,
       $.unquote_decl,
       $.constructor,
@@ -549,7 +549,9 @@ module.exports = grammar({
     // Declaration: Syntax
     // //////////////////////////////////////////////////////////////////////
 
-    syntax: $ => seq(
+    // FIXME: cannot name this node "syntax" due to a bug
+    // https://github.com/tree-sitter/tree-sitter/issues/6263
+    syntax_: $ => seq(
       'syntax',
       $.id,
       $.hole_names,
