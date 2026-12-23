@@ -11,28 +11,35 @@ const PAREN = [['(', ')']];
 const integer = /\-?(0x[0-9a-fA-F]+|[0-9]+)/;
 const float = /-?[0-9]+(\.[0-9]+)?([eE][-+]?[0-9]+)?/;
 
-const string = (() => {
+const { char, string } = (() => {
   const text = /[^"\\]*/;
-  const escape = choice(
-    /[abfnrtv\\'"&]/,
-    /\^[@-_]/,
-    // string gap
-    /[ \f\v\n\t\r]+\\/,
-    /NUL|SOH|STX|ETX|EOT|ENQ|ACK|BEL|BS|HT|LF|VT|FF|CR|SO|SI|DLE|DC[1-4]|NAK|SYN|ETB|CAN|EM|SUB|ESC|FS|GS|RS|US|SP|DEL/,
-  );
+  const stringGap = /\\(&|[ \f\v\n\t\r]+\\)/;
+  const controlChars =
+    /\\([abfnrtv\\'"]|\^[@-_]|NUL|SOH|STX|ETX|EOT|ENQ|ACK|BEL|BS|HT|LF|VT|FF|CR|SO|SI|DLE|DC[1-4]|NAK|SYN|ETB|CAN|EM|SUB|ESC|FS|GS|RS|US|SP|DEL)/;
 
-  return token(seq(
-    '"', text,
-    repeat(choice(
-      // control char escape
-      seq('\\', escape, text),
-      // numeric escapes
-      seq(/\\[0-9]{1,7}/, optional(seq(/[^"\\0-9]/, text))),
-      seq(/\\o[0-7]{1,7}/, optional(seq(/[^"\\0-7]/, text))),
-      seq(/\\x[0-9A-Fa-f]{1,6}/, optional(seq(/[^"\\0-9A-Fa-f]/, text))),
+  const dec = /\\[0-9]{1,7}/;
+  const oct = /\\o[0-7]{1,7}/;
+  const hex = /\\x[0-9A-Fa-f]{1,6}/;
+
+  return {
+    char: token(seq(
+      "'",
+      repeat(stringGap),
+      choice(/[^'\\]/, controlChars, dec, oct, hex),
+      repeat(stringGap),
+      "'"
     )),
-    '"',
-  ));
+    string: token(seq(
+      '"',
+      text,
+      repeat(choice(
+        seq(choice(stringGap, controlChars), text),
+        seq(dec, optional(seq(/[^"\\0-9]/, text))),
+        seq(oct, optional(seq(/[^"\\0-7]/, text))),
+        seq(hex, optional(seq(/[^"\\0-9A-Fa-f]/, text))))),
+      '"',
+    )),
+  }
 })()
 
 module.exports = grammar({
@@ -941,9 +948,11 @@ module.exports = grammar({
     // <0,code> @float         { literal LitFloat }
     integer: _ => integer,
     float: _ => token(choice(integer, float)),
+    char: _ => char,
     string: _ => string,
     literal: $ => choice(
       $.integer,
+      $.char,
       $.string,
     ),
 

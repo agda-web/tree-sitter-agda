@@ -1150,6 +1150,10 @@
       "required": true,
       "types": [
         {
+          "type": "char",
+          "named": true
+        },
+        {
           "type": "integer",
           "named": true
         },
@@ -2911,6 +2915,10 @@
   {
     "type": "bid",
     "named": false
+  },
+  {
+    "type": "char",
+    "named": true
   },
   {
     "type": "coinductive",
