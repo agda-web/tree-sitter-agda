@@ -8,7 +8,7 @@ const IDIOM = [['(|', '|)'], ['⦇', '⦈']];
 const PAREN = [['(', ')']];
 
 // numbers and literals
-const integer = /\-?(0x[0-9a-fA-F]+|[0-9]+)/;
+const integer = /\-?([0-9]+(_[0-9]+)*|0x[0-9A-Fa-f]+(_[0-9A-Fa-f]+)*|0b[01]+(_[01]+)*)/;
 const float = /-?[0-9]+(\.[0-9]+)?([eE][-+]?[0-9]+)?/;
 
 const { char, string } = (() => {
