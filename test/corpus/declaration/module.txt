@@ -73,7 +73,7 @@ open module Nat (A : Set) = Sort {{ ... }}
         (module_name (qid)) (typed_binding (atom (qid)) (expr (atom (SetN))))
         (module_application (module_name (qid)) (atom (qid))))
     (module_macro
-        (module_name (qid)) (typed_binding (atom (qid)) (expr (atom (SetN))))
+        (module_name) (typed_binding (atom (qid)) (expr (atom (SetN))))
         (module_application (module_name (qid)))))
 
 ==================
@@ -91,5 +91,5 @@ open module Nat (A : Set) = Sort ⦃ … ⦄
         (module_name (qid)) (typed_binding (atom (qid)) (expr (atom (SetN))))
         (module_application (module_name (qid)) (atom (qid))))
     (module_macro
-        (module_name (qid)) (typed_binding (atom (qid)) (expr (atom (SetN))))
+        (module_name) (typed_binding (atom (qid)) (expr (atom (SetN))))
         (module_application (module_name (qid)))))

@@ -9,6 +9,7 @@ const PAREN = [['(', ')']];
 
 // numbers and literals
 const integer = /\-?(0x[0-9a-fA-F]+|[0-9]+)/;
+const float = /-?[0-9]+(\.[0-9]+)?([eE][-+]?[0-9]+)?/;
 
 module.exports = grammar({
   name: 'agda',
@@ -201,11 +202,11 @@ module.exports = grammar({
     // Declaration: Data
     // //////////////////////////////////////////////////////////////////////
 
-    data_name: $ => alias($.id, 'data_name'),
+    _data_name: $ => alias($.id, $.data_name),
 
     data: $ => seq(
       'data',
-      $.data_name,
+      $._data_name,
       optional($._typed_untyped_bindings),
       optional(seq(':', $.expr)),
       'where',
@@ -219,7 +220,7 @@ module.exports = grammar({
     // DataSig
     data_signature: $ => seq(
       'data',
-      $.data_name,
+      $._data_name,
       optional($._typed_untyped_bindings),
       ':',
       $.expr,
@@ -240,14 +241,14 @@ module.exports = grammar({
     ),
 
     // RecordDeclarations
-    record_declarations_block: $ =>
-      choice(
-        seq($._vopen, $._vclose),
-        layout($,
-          // FIXME: do not want to deal with conflicts
-          sepR($._semi, choice($._record_directive, $._declaration)),
-        ),
-      ),
+    record_declarations_block: $ => layout($,
+      // FIXME: do not want to deal with conflicts
+      optional(sepR(
+        $._semi,
+        choice(
+          $._record_directive,
+          $._declaration,
+        )))),
 
     // RecordDirective
     _record_directive: $ => choice(
@@ -255,7 +256,7 @@ module.exports = grammar({
       $.record_constructor_instance,
       $.record_induction,
       $.record_eta,
-      // XXX: missing pattern matching
+      $.record_pattern_matching,
     ),
     // RecordConstructorName/RecordConstructorName
     record_constructor: $ => seq('constructor', $.id),
@@ -278,11 +279,14 @@ module.exports = grammar({
       'no-eta-equality',
     ),
 
+    // RecordPatternMatching
+    record_pattern_matching: _ => 'pattern',
 
     // //////////////////////////////////////////////////////////////////////
     // Declaration: Record Signature
     // //////////////////////////////////////////////////////////////////////
 
+    // RecordSig
     record_signature: $ => seq(
       'record',
       alias($._expr3_no_curly, $.record_name),
@@ -297,7 +301,8 @@ module.exports = grammar({
 
     infix: $ => seq(
       choice('infix', 'infixl', 'infixr'),
-      $.integer,
+      // prioritize an integer for nicer node name
+      choice($.integer, $.float),
       repeat1($.bid),
     ),
 
@@ -307,15 +312,8 @@ module.exports = grammar({
 
     generalize: $ => seq(
       'variable',
-      layout($, optional(alias($._generalize_inner, $.signature))),
+      optional($._arg_type_signatures),
     ),
-
-    _generalize_inner: $ => choice(
-      seq(optional($._generalize_inner), $._semi, $._modal_arg_type_sigs),
-      $._modal_arg_type_sigs,
-    ),
-
-    _modal_arg_type_sigs: $ => seq($._modal_arg_ids, ':', $.expr),
 
     // //////////////////////////////////////////////////////////////////////
     // Declaration: Mutual
@@ -451,7 +449,7 @@ module.exports = grammar({
     module_macro: $ => seq(
       choice(
         seq('module', alias($._qid, $.module_name)),
-        seq('open', 'module', alias($._qid, $.module_name)),
+        seq('open', 'module', alias($.id, $.module_name)),
       ),
       optional($._typed_untyped_bindings),
       '=',
@@ -464,6 +462,7 @@ module.exports = grammar({
       $.module_name,
       choice(
         prec(1, brace_double($._ELLIPSIS)),
+        // OpenArgs
         optional($._atoms),
       ),
     ),
@@ -524,6 +523,7 @@ module.exports = grammar({
       $.id,
       $.hole_names,
       '=',
+      // SimpleIds
       repeat1($.id),
     ),
 
@@ -557,10 +557,13 @@ module.exports = grammar({
     pattern: $ => seq(
       'pattern',
       $.id,
-      optional($._lambda_bindings), // PatternSynArgs
+      optional($._domain_free_bindings), // PatternSynArgs
       '=',
       $.expr,
     ),
+
+    // TODO: repeat1(DomainFreeBindingAbsurd)
+    _domain_free_bindings: $ => $._lambda_bindings,
 
     // //////////////////////////////////////////////////////////////////////
     // Declaration: Unquoting declarations
@@ -699,13 +702,13 @@ module.exports = grammar({
     // Application3 / OpenArgs (=optional)
     _atoms: $ => seq($.atom, optional($._atoms)),
 
-    // XXX: missing '{{' Expr4 '}}'
     _expr3_curly: $ => choice(
       brace(optional($._expr4)),
       brace_double(optional($._expr4)),
     ),
 
     _expr3_no_curly: $ => choice(
+      // TODO: question mark '?'
       '_',
       'Prop',
       $.SetN,
@@ -914,6 +917,7 @@ module.exports = grammar({
     // <0,code> @integer       { literal LitNat }
     // <0,code> @float         { literal LitFloat }
     integer: _ => integer,
+    float: _ => token(choice(integer, float)),
     string: _ => /\".*\"/,
     literal: _ => choice(
       integer,

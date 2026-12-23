@@ -467,11 +467,6 @@
     }
   },
   {
-    "type": "data_name",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "data_signature",
     "named": true,
     "fields": {},
@@ -703,7 +698,7 @@
     "named": true,
     "fields": {},
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": false,
       "types": [
         {
@@ -791,6 +786,10 @@
       "types": [
         {
           "type": "bid",
+          "named": true
+        },
+        {
+          "type": "float",
           "named": true
         },
         {
@@ -2089,6 +2088,10 @@
           "named": true
         },
         {
+          "type": "record_pattern_matching",
+          "named": true
+        },
+        {
           "type": "record_signature",
           "named": true
         },
@@ -2171,6 +2174,11 @@
         }
       ]
     }
+  },
+  {
+    "type": "record_pattern_matching",
+    "named": true,
+    "fields": {}
   },
   {
     "type": "record_signature",
@@ -2914,7 +2922,7 @@
   },
   {
     "type": "data_name",
-    "named": false
+    "named": true
   },
   {
     "type": "do",
@@ -2930,6 +2938,10 @@
   },
   {
     "type": "field_name",
+    "named": true
+  },
+  {
+    "type": "float",
     "named": true
   },
   {
