@@ -9,10 +9,14 @@ _ = "\ESC"
 _ = "\32"
 _ = "\n"
 _ = "\""
+_ = "Привет \"мир\"\n"
 
 ---
 
 (source_file
+  (function
+    (lhs (atom))
+    (rhs (expr (atom (literal (string))))))
   (function
     (lhs (atom))
     (rhs (expr (atom (literal (string))))))

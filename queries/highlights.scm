@@ -2,6 +2,8 @@
 
 ;; Constants
 (integer) @constant
+(float) @constant
+(string) @string
 
 ;; Variables and Symbols
 
@@ -20,7 +22,6 @@
 
 ; Set
 (SetN) @type.builtin
-
 
 ;; Imports and Module Declarations
 
