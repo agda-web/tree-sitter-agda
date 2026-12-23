@@ -942,9 +942,9 @@ module.exports = grammar({
     integer: _ => integer,
     float: _ => token(choice(integer, float)),
     string: _ => string,
-    literal: _ => choice(
-      integer,
-      /\".*\"/,
+    literal: $ => choice(
+      $.integer,
+      $.string,
     ),
 
     // setN

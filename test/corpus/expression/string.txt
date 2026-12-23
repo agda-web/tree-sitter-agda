@@ -1,0 +1,36 @@
+==================
+Strings
+==================
+
+_ = "A"
+_ = "∀"
+_ = "\x2200"
+_ = "\ESC"
+_ = "\32"
+_ = "\n"
+_ = "\""
+
+---
+
+(source_file
+  (function
+    (lhs (atom))
+    (rhs (expr (atom (literal (string))))))
+  (function
+    (lhs (atom))
+    (rhs (expr (atom (literal (string))))))
+  (function
+    (lhs (atom))
+    (rhs (expr (atom (literal (string))))))
+  (function
+    (lhs (atom))
+    (rhs (expr (atom (literal (string))))))
+  (function
+    (lhs (atom))
+    (rhs (expr (atom (literal (string))))))
+  (function
+    (lhs (atom))
+    (rhs (expr (atom (literal (string))))))
+  (function
+    (lhs (atom))
+    (rhs (expr (atom (literal (string)))))))

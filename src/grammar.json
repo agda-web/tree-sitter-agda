@@ -5709,12 +5709,12 @@
       "type": "CHOICE",
       "members": [
         {
-          "type": "PATTERN",
-          "value": "\\-?(0x[0-9a-fA-F]+|[0-9]+)"
+          "type": "SYMBOL",
+          "name": "integer"
         },
         {
-          "type": "PATTERN",
-          "value": "\\\".*\\\""
+          "type": "SYMBOL",
+          "name": "string"
         }
       ]
     },

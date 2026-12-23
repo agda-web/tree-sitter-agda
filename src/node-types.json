@@ -903,11 +903,6 @@
     }
   },
   {
-    "type": "integer",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "lambda",
     "named": true,
     "fields": {},
@@ -1149,7 +1144,21 @@
   {
     "type": "literal",
     "named": true,
-    "fields": {}
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "integer",
+          "named": true
+        },
+        {
+          "type": "string",
+          "named": true
+        }
+      ]
+    }
   },
   {
     "type": "macro",
@@ -2985,6 +2994,10 @@
     "named": false
   },
   {
+    "type": "integer",
+    "named": true
+  },
+  {
     "type": "interleaved",
     "named": false
   },
@@ -3059,6 +3072,10 @@
   {
     "type": "rewrite",
     "named": false
+  },
+  {
+    "type": "string",
+    "named": true
   },
   {
     "type": "syntax",
