@@ -86,6 +86,66 @@ module.exports = grammar({
     _ELLIPSIS: _ => choice('...', '…'),
 
     // //////////////////////////////////////////////////////////////////////
+    // Names
+    // //////////////////////////////////////////////////////////////////////
+
+    // identifier: http://wiki.portal.chalmers.se/agda/pmwiki.php?n=ReferenceManual.Names
+    id: _ => /([^\s\\.\"\(\)\{\}@\'\\_]|\\[^\sa-zA-Z]|_[^\s;\.\"\(\)\{\}@])[^\s;\.\"\(\)\{\}@]*/,
+
+    // SpaceIds
+    _ids: $ => repeat1($.id),
+
+    // MaybeDottedId
+    _maybe_dotted_id: $ => maybeDotted($._field_name),
+    _maybe_dotted_ids: $ => repeat1($._maybe_dotted_id),
+
+    // ArgIds
+    _arg_ids: $ => repeat1($._arg_id),
+    _arg_id: $ => choice(
+      $._maybe_dotted_id,
+
+      brace($._maybe_dotted_ids),
+      brace_double($._maybe_dotted_ids),
+
+      seq('.', brace($._field_names)),
+      seq('.', brace_double($._field_names)),
+
+      seq('..', brace($._field_names)),
+      seq('..', brace_double($._field_names)),
+    ),
+
+    // TODO: ModalArgIds
+
+    // Attribute
+    attribute: $ => seq('@', choice('rewrite', $._expr_or_attr)),
+    attributes: $ => repeat1($.attribute),
+
+    // QId / ModuleName
+    // qualified identifier: http://wiki.portal.chalmers.se/agda/pmwiki.php?n=ReferenceManual.Names
+    _qid: $ => prec.left(
+      choice(
+        // eslint-disable-next-line max-len
+        alias(/(([^\s;\.\"\(\)\{\}@\'\\_]|\\[^\sa-zA-Z]|_[^\s;\.\"\(\)\{\}@])[^\s;\.\"\(\)\{\}@]*\.)*([^\s;\.\"\(\)\{\}@\'\\_]|\\[^\sa-zA-Z]|_[^\s;\.\"\(\)\{\}@])[^\s;\.\"\(\)\{\}@]*/, $.qid),
+        alias($.id, $.qid),
+      ),
+    ),
+
+    // BId
+    bid: $ => alias(choice('_', $.id), 'bid'),
+
+    _field_name: $ => alias($.id, $.field_name),
+    _field_names: $ => repeat1($._field_name),
+
+    // CommaBIds / CommaBIdAndAbsurds
+    _binding_ids_and_absurds: $ => prec(-1, choice(
+      $._application,
+      seq($._qid, '=', $._qid),
+      seq($._qid, '=', '_'),
+      seq('_', '=', $._qid),
+      seq('_', '=', '_'),
+    )),
+
+    // //////////////////////////////////////////////////////////////////////
     // Top-level Declarations
     // //////////////////////////////////////////////////////////////////////
 
@@ -610,63 +670,6 @@ module.exports = grammar({
     ),
 
     // //////////////////////////////////////////////////////////////////////
-    // Names
-    // //////////////////////////////////////////////////////////////////////
-
-    // identifier: http://wiki.portal.chalmers.se/agda/pmwiki.php?n=ReferenceManual.Names
-    id: _ => /([^\s\\.\"\(\)\{\}@\'\\_]|\\[^\sa-zA-Z]|_[^\s;\.\"\(\)\{\}@])[^\s;\.\"\(\)\{\}@]*/,
-
-    // qualified identifier: http://wiki.portal.chalmers.se/agda/pmwiki.php?n=ReferenceManual.Names
-    _qid: $ => prec.left(
-      choice(
-        // eslint-disable-next-line max-len
-        alias(/(([^\s;\.\"\(\)\{\}@\'\\_]|\\[^\sa-zA-Z]|_[^\s;\.\"\(\)\{\}@])[^\s;\.\"\(\)\{\}@]*\.)*([^\s;\.\"\(\)\{\}@\'\\_]|\\[^\sa-zA-Z]|_[^\s;\.\"\(\)\{\}@])[^\s;\.\"\(\)\{\}@]*/, $.qid),
-        alias($.id, $.qid),
-      ),
-    ),
-
-    // BId
-    bid: $ => alias(choice('_', $.id), 'bid'),
-
-    // SpaceIds
-    _ids: $ => repeat1($.id),
-
-    _field_name: $ => alias($.id, $.field_name),
-    _field_names: $ => repeat1($._field_name),
-
-    // MaybeDottedId
-    _maybe_dotted_id: $ => maybeDotted($._field_name),
-    _maybe_dotted_ids: $ => repeat1($._maybe_dotted_id),
-
-    // ArgIds
-    _arg_ids: $ => repeat1($._arg_id),
-    _arg_id: $ => choice(
-      $._maybe_dotted_id,
-
-      brace($._maybe_dotted_ids),
-      brace_double($._maybe_dotted_ids),
-
-      seq('.', brace($._field_names)),
-      seq('.', brace_double($._field_names)),
-
-      seq('..', brace($._field_names)),
-      seq('..', brace_double($._field_names)),
-    ),
-
-    // CommaBIds / CommaBIdAndAbsurds
-    _binding_ids_and_absurds: $ => prec(-1, choice(
-      $._application,
-      seq($._qid, '=', $._qid),
-      seq($._qid, '=', '_'),
-      seq('-', '=', $._qid),
-      seq('-', '=', '_'),
-    )),
-
-    // Attribute
-    attribute: $ => seq('@', $._expr_or_attr),
-    attributes: $ => repeat1($.attribute),
-
-    // //////////////////////////////////////////////////////////////////////
     // Expressions (terms and types)
     // //////////////////////////////////////////////////////////////////////
 
@@ -709,7 +712,7 @@ module.exports = grammar({
       $.expr,
     ),
 
-    // Application
+    // Application / BIdsWithHiding
     _application: $ => choice(
       $._expr2,
       seq($.atom, $._application),

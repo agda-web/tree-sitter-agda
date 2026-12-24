@@ -182,7 +182,7 @@
     "fields": {},
     "children": {
       "multiple": true,
-      "required": true,
+      "required": false,
       "types": [
         {
           "type": "atom",
@@ -2842,10 +2842,6 @@
   },
   {
     "type": ")",
-    "named": false
-  },
-  {
-    "type": "-",
     "named": false
   },
   {
