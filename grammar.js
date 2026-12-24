@@ -680,12 +680,6 @@ module.exports = grammar({
       seq(optional($.attributes), $._atoms, $._ARROW, $.expr),
       prec(-1, $._unnamed_with_exprs), // lowest precedence
     ),
-    stmt: $ => choice(
-      seq($._typed_bindings, $._ARROW, $.expr),
-      seq(optional($.attributes), $._atoms, $._ARROW, $.expr),
-      // seq($._unnamed_with_exprs, '=', $.expr),
-      prec(-1, $._unnamed_with_exprs), // lowest precedence
-    ),
 
     // UnnamedWithExprs/Expr1
     _unnamed_with_exprs: $ => choice(
@@ -852,7 +846,7 @@ module.exports = grammar({
 
     // DoStmt
     _do_stmt: $ => seq(
-      $.stmt, // should be expr???
+      alias($.expr, $.stmt),
       optional($.do_where),
     ),
 

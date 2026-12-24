@@ -3147,65 +3147,6 @@
         }
       ]
     },
-    "stmt": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "SEQ",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "_typed_bindings"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "_ARROW"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "expr"
-            }
-          ]
-        },
-        {
-          "type": "SEQ",
-          "members": [
-            {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "SYMBOL",
-                  "name": "attributes"
-                },
-                {
-                  "type": "BLANK"
-                }
-              ]
-            },
-            {
-              "type": "SYMBOL",
-              "name": "_atoms"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "_ARROW"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "expr"
-            }
-          ]
-        },
-        {
-          "type": "PREC",
-          "value": -1,
-          "content": {
-            "type": "SYMBOL",
-            "name": "_unnamed_with_exprs"
-          }
-        }
-      ]
-    },
     "_unnamed_with_exprs": {
       "type": "CHOICE",
       "members": [
@@ -4202,8 +4143,13 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "SYMBOL",
-          "name": "stmt"
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "expr"
+          },
+          "named": true,
+          "value": "stmt"
         },
         {
           "type": "CHOICE",
