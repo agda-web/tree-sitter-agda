@@ -14,11 +14,11 @@ open import Level
 
 (source_file
     (module (module_name (qid)))
-    (open (import (module_name (qid))))
-    (open (import (module_name (qid))))
-    (open (import (module_name (qid))))
-    (open (import (module_name (qid))))
-    (open (import (module_name (qid)))))
+    (open_import (module_name (qid)))
+    (open_import (module_name (qid)))
+    (open_import (module_name (qid)))
+    (open_import (module_name (qid)))
+    (open_import (module_name (qid))))
 
 ==================
 semigroups

@@ -164,7 +164,8 @@ module.exports = grammar({
       $.macro,
       $.postulate,
       $.primitive,
-      $.open,  // also Import
+      $._import,
+      $.open,
       $.module_macro,
       $.module,
       $.pragma,
@@ -207,30 +208,6 @@ module.exports = grammar({
 
     // ModalArgIds
     _modal_arg_ids: $ => seq(repeat($.attribute), $._arg_ids),
-
-    // ArgTypeSignaturesOrEmpty
-    _arg_type_signatures_or_empty: $ => layout(
-      $,
-      // ArgTypeSignatures0
-      optional($._arg_type_signatures1)),
-
-    // ArgTypeSignatures
-    _arg_type_signatures: $ => layout($, $._arg_type_signatures1),
-    // ArgTypeSignatures1
-    _arg_type_signatures1: $ => sepR($._semi, alias($._arg_type_sigs, $.signature)),
-    // ArgTypeSigs
-    _arg_type_sigs: $ => choice(
-      seq(
-        optional('overlap'),
-        $._modal_arg_ids,
-        ':',
-        $.expr,
-      ),
-      seq(
-        'instance',
-        $._arg_type_signatures,
-      ),
-    ),
 
     // //////////////////////////////////////////////////////////////////////
     // Declaration: Functions
@@ -487,29 +464,40 @@ module.exports = grammar({
       optional(sepR($._semi, $._arg_type_sigs))),
 
     // //////////////////////////////////////////////////////////////////////
+    // Declaration: Import
+    // //////////////////////////////////////////////////////////////////////
+
+    _import: $ => choice(
+      $.open_import,
+      alias($._import_tail, $.import),
+    ),
+
+    open_import: $ => seq('open', $._import_tail),
+
+    _import_tail: $ => seq(
+      'import',
+      $.module_name,
+      optional($._atoms),
+      optional($._import_directives),
+    ),
+
+    // //////////////////////////////////////////////////////////////////////
     // Declaration: Open
     // //////////////////////////////////////////////////////////////////////
 
 
-    open: $ => choice(
+    open: $ => seq('open', $.module_name, choice(
       seq(
-        choice(
-          seq(optional('open'), $.import),
-          seq('open', $.module_name),
-        ),
         // OpenArgs
         optional($._atoms),
         optional($._import_directives),
       ),
       seq(
-        'open',
-        $.module_name,
         // OpenArgs (i.e. Expr3Curly) conflicts with "{{ ... }}"
         prec(1, brace_double($._ELLIPSIS)),
         optional($._import_directives),
       ),
-    ),
-    import: $ => seq('import', $.module_name),
+    )),
 
     // ModuleName
     module_name: $ => $._qid,
@@ -706,8 +694,7 @@ module.exports = grammar({
 
     // Expr
     expr: $ => choice(
-      // TeleArrow
-      seq($._typed_bindings, $._ARROW, $.expr),
+      seq($._tele_arrow, $.expr),
       seq(optional($.attributes), $._atoms, $._ARROW, $.expr),
       prec(-1, $._unnamed_with_exprs), // lowest precedence
     ),
@@ -937,6 +924,8 @@ module.exports = grammar({
     // Bindings
     // //////////////////////////////////////////////////////////////////////
 
+    _tele_arrow: $ => seq($._typed_bindings, $._ARROW),
+
     // TypedBinding
     _typed_bindings: $ => repeat1($.typed_binding),
     typed_binding: $ => choice(
@@ -994,6 +983,34 @@ module.exports = grammar({
         brace($.attributes, $._binding_ids_and_absurds),
         brace_double($.attributes, $._binding_ids_and_absurds),
       )),
+    ),
+
+    // //////////////////////////////////////////////////////////////////////
+    // Sequences of Declarations
+    // //////////////////////////////////////////////////////////////////////
+
+    // ArgTypeSignaturesOrEmpty
+    _arg_type_signatures_or_empty: $ => layout(
+      $,
+      // ArgTypeSignatures0
+      optional($._arg_type_signatures1)),
+
+    // ArgTypeSignatures
+    _arg_type_signatures: $ => layout($, $._arg_type_signatures1),
+    // ArgTypeSignatures1
+    _arg_type_signatures1: $ => sepR($._semi, alias($._arg_type_sigs, $.signature)),
+    // ArgTypeSigs
+    _arg_type_sigs: $ => choice(
+      seq(
+        optional('overlap'),
+        $._modal_arg_ids,
+        ':',
+        $.expr,
+      ),
+      seq(
+        'instance',
+        $._arg_type_signatures,
+      ),
     ),
 
     // //////////////////////////////////////////////////////////////////////

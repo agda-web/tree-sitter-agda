@@ -19,7 +19,7 @@ postulate
 ---
 
 (source_file
-    (open (import (module_name (qid)))
+    (open_import (module_name (qid))
       (import_directive)
       (import_directive (id)))
     (infix (integer) (bid))
