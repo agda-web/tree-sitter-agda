@@ -236,12 +236,12 @@ module.exports = grammar({
 
     // LHS
     lhs_decl: $ => seq(
-      alias($._unnamed_with_exprs, $.function_name),
+      alias($._expr1, $.function_name),
       optional($.rewrite_equations),
       optional($.with_expressions),
     ),
     lhs_defn: $ => prec(1, seq(
-      $._unnamed_with_exprs,
+      $._expr1,
       optional($.rewrite_equations),
       optional($.with_expressions),
     )),
@@ -254,7 +254,7 @@ module.exports = grammar({
     with_expressions: $ => seq('with', $._with_begin, alias($._with_exprs, $.expr)),
 
     // WHS/UnnamedWithExprs
-    rewrite_equations: $ => seq('rewrite', $._unnamed_with_exprs),
+    rewrite_equations: $ => seq(choice('rewrite', 'using'), $._expr1),
 
     // WhereClause
     where: $ => seq(
@@ -477,7 +477,7 @@ module.exports = grammar({
     _import_tail: $ => seq(
       'import',
       $.module_name,
-      optional($._atoms),
+      optional($._application3),
       optional($._import_directives),
     ),
 
@@ -489,7 +489,7 @@ module.exports = grammar({
     open: $ => seq('open', $.module_name, choice(
       seq(
         // OpenArgs
-        optional($._atoms),
+        optional($._application3),
         optional($._import_directives),
       ),
       seq(
@@ -553,7 +553,7 @@ module.exports = grammar({
       choice(
         prec(1, brace_double($._ELLIPSIS)),
         // OpenArgs
-        optional($._atoms),
+        optional($._application3),
       ),
     ),
 
@@ -695,33 +695,21 @@ module.exports = grammar({
     // Expr
     expr: $ => choice(
       seq($._tele_arrow, $.expr),
-      seq(optional($.attributes), $._atoms, $._ARROW, $.expr),
-      prec(-1, $._unnamed_with_exprs), // lowest precedence
+      seq(optional($.attributes), $._application3, $._ARROW, $.expr),
+      prec(-1, $._expr1), // lowest precedence
     ),
 
-    // UnnamedWithExprs/Expr1
-    _unnamed_with_exprs: $ => choice(
-      seq($._atoms, '|', $._unnamed_with_exprs),
+    // Expr1 / UnnamedWithExprs
+    _expr1: $ => choice(
+      seq($._application3, '|', $._expr1),
       $._application,
     ),
 
     // WithExprs
     _with_exprs: $ => seq(
-      $._atoms,
+      $._application3,
       optional(seq(alias($._keyword_in, 'in'), $.id)),
       optional(seq('|', $._with_exprs)),
-    ),
-
-    // ExprOrAttr
-    _expr_or_attr: $ => choice(
-      $.literal,
-      $._qid,
-      paren($._expr4),
-    ),
-
-    _expr4: $ => choice(
-      seq($._unnamed_with_exprs, '=', $.expr),
-      $.expr,
     ),
 
     // Application / BIdsWithHiding
@@ -737,17 +725,18 @@ module.exports = grammar({
       $.forall,
       $.let,
       $.atom,
-      seq('tactic', $._atoms),
+      seq('tactic', $._application3),
       $.do,
     ),
+
+    // Application3 / OpenArgs (=optional)
+    _application3: $ => seq($.atom, optional($._application3)),
 
     // Expr3
     atom: $ => choice(
       $._expr3_curly,
       $._expr3_no_curly,
     ),
-    // Application3 / OpenArgs (=optional)
-    _atoms: $ => seq($.atom, optional($._atoms)),
 
     _expr3_curly: $ => choice(
       brace(optional($._expr4)),
@@ -763,7 +752,7 @@ module.exports = grammar({
       'quoteTerm',
       'unquote',
       $.PropN,
-      idiom(alias($._unnamed_with_exprs, $.expr)),
+      idiom(alias($._expr1, $.expr)),
       '(|)',
       seq('(', ')'),
       seq($.id, '@', $.atom),
@@ -847,7 +836,7 @@ module.exports = grammar({
     // NonAbsurdLamClause
     lambda_clause: $ => seq(
       optional($.catchall_pragma),
-      optional($._atoms), // Application3PossiblyEmpty
+      optional($._application3), // Application3PossiblyEmpty
       $._ARROW,
       $.expr,
     ),
@@ -915,10 +904,21 @@ module.exports = grammar({
     // ModuleAssignment
     module_assignment: $ => seq(
       $.module_name,
-      optional($._atoms),
+      optional($._application3),
       optional($._import_directives),
     ),
 
+    _expr4: $ => choice(
+      seq($._expr1, '=', $.expr),
+      $.expr,
+    ),
+
+    // ExprOrAttr
+    _expr_or_attr: $ => choice(
+      $.literal,
+      $._qid,
+      paren($._expr4),
+    ),
 
     // //////////////////////////////////////////////////////////////////////
     // Bindings
