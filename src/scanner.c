@@ -39,7 +39,7 @@ typedef struct {
     bool cur_layout_confirmed;
 } Scanner;
 
-#define LAYOUT_CONFIRMED_FLAG (1 << 31)
+#define LAYOUT_CONFIRMED_FLAG ((uint32_t)1 << 31)
 
 static inline void advance(TSLexer *lexer) { lexer->advance(lexer, false); }
 
