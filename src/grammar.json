@@ -6825,7 +6825,9 @@
     }
   ],
   "inline": [],
-  "supertypes": [],
+  "supertypes": [
+    "_declaration"
+  ],
   "reserved": {
     "global": [],
     "pragma": [

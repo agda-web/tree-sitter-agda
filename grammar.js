@@ -27,7 +27,7 @@ const { char, string } = (() => {
       repeat(stringGap),
       choice(/[^'\\]/, controlChars, dec, oct, hex),
       repeat(stringGap),
-      "'"
+      "'",
     )),
     string: token(seq(
       '"',
@@ -39,8 +39,8 @@ const { char, string } = (() => {
         seq(hex, optional(seq(/[^"\\0-9A-Fa-f]/, text))))),
       '"',
     )),
-  }
-})()
+  };
+})();
 
 module.exports = grammar({
   name: 'agda',
@@ -67,6 +67,10 @@ module.exports = grammar({
     $._pragma_vclose,
     $._with_begin,
     $._keyword_in,
+  ],
+
+  supertypes: $ => [
+    $._declaration,
   ],
 
   rules: {
