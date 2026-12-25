@@ -95,29 +95,11 @@ module.exports = grammar({
     // SpaceIds
     _ids: $ => repeat1($.id),
 
-    // MaybeDottedId
-    _maybe_dotted_id: $ => maybeDotted($._field_name),
-    _maybe_dotted_ids: $ => repeat1($._maybe_dotted_id),
-
-    // ArgIds
-    _arg_ids: $ => repeat1($._arg_id),
-    _arg_id: $ => choice(
-      $._maybe_dotted_id,
-
-      brace($._maybe_dotted_ids),
-      brace_double($._maybe_dotted_ids),
-
-      seq('.', brace($._field_names)),
-      seq('.', brace_double($._field_names)),
-
-      seq('..', brace($._field_names)),
-      seq('..', brace_double($._field_names)),
-    ),
-
-    // TODO: ModalArgIds
+    // MaybeDottedId, ArgIds, ModalArgIds: see "Declaration: Field"
 
     // Attribute
     attribute: $ => seq('@', choice('rewrite', $._expr_or_attr)),
+    // Attributes1, Attributes = repeat(...)
     attributes: $ => repeat1($.attribute),
 
     // QId / ModuleName
@@ -132,9 +114,7 @@ module.exports = grammar({
 
     // BId
     bid: $ => alias(choice('_', $.id), 'bid'),
-
-    _field_name: $ => alias($.id, $.field_name),
-    _field_names: $ => repeat1($._field_name),
+    _space_bids: $ => repeat1($.bid),
 
     // CommaBIds / CommaBIdAndAbsurds
     _binding_ids_and_absurds: $ => prec(-1, choice(
@@ -144,6 +124,12 @@ module.exports = grammar({
       seq('_', '=', $._qid),
       seq('_', '=', '_'),
     )),
+
+    // //////////////////////////////////////////////////////////////////////
+    // Pragmas
+    // //////////////////////////////////////////////////////////////////////
+
+    // TODO
 
     // //////////////////////////////////////////////////////////////////////
     // Top-level Declarations
@@ -203,6 +189,28 @@ module.exports = grammar({
       optional($._arg_type_signatures_or_empty),
     ),
 
+    // MaybeDottedId
+    _maybe_dotted_id: $ => maybeDotted(alias($.id, $.field_name)),
+    _maybe_dotted_ids: $ => repeat1($._maybe_dotted_id),
+
+    // ArgIds
+    _arg_ids: $ => repeat1($._arg_id),
+    _arg_id: $ => choice(
+      $._maybe_dotted_id,
+
+      brace($._maybe_dotted_ids),
+      brace_double($._maybe_dotted_ids),
+
+      seq('.', brace($._ids)),
+      seq('.', brace_double($._ids)),
+
+      seq('..', brace($._ids)),
+      seq('..', brace_double($._ids)),
+    ),
+
+    // ModalArgIds
+    _modal_arg_ids: $ => seq(repeat($.attribute), $._arg_ids),
+
     // ArgTypeSignaturesOrEmpty
     _arg_type_signatures_or_empty: $ => layout(
       $,
@@ -212,7 +220,7 @@ module.exports = grammar({
     // ArgTypeSignatures
     _arg_type_signatures: $ => layout($, $._arg_type_signatures1),
     // ArgTypeSignatures1
-    _arg_type_signatures1: $ => sepR($._semi, $.signature),
+    _arg_type_signatures1: $ => sepR($._semi, alias($._arg_type_sigs, $.signature)),
     // ArgTypeSigs
     _arg_type_sigs: $ => choice(
       seq(
@@ -226,11 +234,6 @@ module.exports = grammar({
         $._arg_type_signatures,
       ),
     ),
-
-    signature: $ => $._arg_type_sigs,
-
-    // ModalArgIds
-    _modal_arg_ids: $ => seq(repeat($.attribute), $._arg_ids),
 
     // //////////////////////////////////////////////////////////////////////
     // Declaration: Functions
@@ -403,8 +406,17 @@ module.exports = grammar({
 
     generalize: $ => seq(
       'variable',
-      optional($._arg_type_signatures),
+      layout($, optional($._generalize_block)),
     ),
+
+    _generalize_block: $ => seq(
+      repeat(seq($._generalize_signature, $._semi)),
+      $._generalize_signature),
+
+    // shares the block with "Declaration: Field"
+    _generalize_signature: $ => alias($._modal_arg_type_sigs, $.signature),
+    // ModalArgTypeSigs
+    _modal_arg_type_sigs: $ => seq($._modal_arg_ids, ':', $.expr),
 
     // //////////////////////////////////////////////////////////////////////
     // Declaration: Mutual

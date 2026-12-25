@@ -2306,6 +2306,10 @@
           "named": true
         },
         {
+          "type": "id",
+          "named": true
+        },
+        {
           "type": "signature",
           "named": true
         }
@@ -2496,6 +2500,10 @@
         },
         {
           "type": "field_name",
+          "named": true
+        },
+        {
+          "type": "id",
           "named": true
         },
         {

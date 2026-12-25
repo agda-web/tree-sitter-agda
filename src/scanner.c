@@ -295,7 +295,7 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
             scanner->cur_layout_confirmed = false;
 
             //   2-2. confirmedLayoutColumn
-            int prevOffs = 0;
+            uint32_t prevOffs = 0;
             for (uint32_t i = scanner->open_layout.size; i--; ) {
                 if (scanner->open_layout.contents[i] & LAYOUT_CONFIRMED_FLAG) {
                     prevOffs = scanner->open_layout.contents[i] ^ LAYOUT_CONFIRMED_FLAG;
