@@ -2411,163 +2411,12 @@
       ]
     },
     "_pragma_part": {
-      "type": "TOKEN",
-      "content": {
-        "type": "CHOICE",
-        "members": [
-          {
-            "type": "TOKEN",
-            "content": {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "STRING",
-                  "value": "\""
-                },
-                {
-                  "type": "PATTERN",
-                  "value": "[^\"\\\\]*"
-                },
-                {
-                  "type": "REPEAT",
-                  "content": {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "SEQ",
-                        "members": [
-                          {
-                            "type": "CHOICE",
-                            "members": [
-                              {
-                                "type": "PATTERN",
-                                "value": "\\\\(&|[ \\f\\v\\n\\t\\r]+\\\\)"
-                              },
-                              {
-                                "type": "PATTERN",
-                                "value": "\\\\([abfnrtv\\\\'\"]|\\^[@-_]|NUL|SOH|STX|ETX|EOT|ENQ|ACK|BEL|BS|HT|LF|VT|FF|CR|SO|SI|DLE|DC[1-4]|NAK|SYN|ETB|CAN|EM|SUB|ESC|FS|GS|RS|US|SP|DEL)"
-                              }
-                            ]
-                          },
-                          {
-                            "type": "PATTERN",
-                            "value": "[^\"\\\\]*"
-                          }
-                        ]
-                      },
-                      {
-                        "type": "SEQ",
-                        "members": [
-                          {
-                            "type": "PATTERN",
-                            "value": "\\\\[0-9]{1,7}"
-                          },
-                          {
-                            "type": "CHOICE",
-                            "members": [
-                              {
-                                "type": "SEQ",
-                                "members": [
-                                  {
-                                    "type": "PATTERN",
-                                    "value": "[^\"\\\\0-9]"
-                                  },
-                                  {
-                                    "type": "PATTERN",
-                                    "value": "[^\"\\\\]*"
-                                  }
-                                ]
-                              },
-                              {
-                                "type": "BLANK"
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "type": "SEQ",
-                        "members": [
-                          {
-                            "type": "PATTERN",
-                            "value": "\\\\o[0-7]{1,7}"
-                          },
-                          {
-                            "type": "CHOICE",
-                            "members": [
-                              {
-                                "type": "SEQ",
-                                "members": [
-                                  {
-                                    "type": "PATTERN",
-                                    "value": "[^\"\\\\0-7]"
-                                  },
-                                  {
-                                    "type": "PATTERN",
-                                    "value": "[^\"\\\\]*"
-                                  }
-                                ]
-                              },
-                              {
-                                "type": "BLANK"
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "type": "SEQ",
-                        "members": [
-                          {
-                            "type": "PATTERN",
-                            "value": "\\\\x[0-9A-Fa-f]{1,6}"
-                          },
-                          {
-                            "type": "CHOICE",
-                            "members": [
-                              {
-                                "type": "SEQ",
-                                "members": [
-                                  {
-                                    "type": "PATTERN",
-                                    "value": "[^\"\\\\0-9A-Fa-f]"
-                                  },
-                                  {
-                                    "type": "PATTERN",
-                                    "value": "[^\"\\\\]*"
-                                  }
-                                ]
-                              },
-                              {
-                                "type": "BLANK"
-                              }
-                            ]
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                },
-                {
-                  "type": "STRING",
-                  "value": "\""
-                }
-              ]
-            }
-          },
-          {
-            "type": "PATTERN",
-            "value": "[^ \\t\\n\\f\\v\\r\"]+"
-          }
-        ]
-      }
+      "type": "PATTERN",
+      "value": "[^ \\t\\n\\f\\v\\r\"]+"
     },
     "_fpragma_part": {
-      "type": "TOKEN",
-      "content": {
-        "type": "PATTERN",
-        "value": "[^ \\t\\n\\f\\v\\r]+"
-      }
+      "type": "PATTERN",
+      "value": "[^ \\t\\n\\f\\v\\r]+"
     },
     "_fpragma": {
       "type": "REPEAT1",
@@ -2622,11 +2471,264 @@
           "type": "CHOICE",
           "members": [
             {
-              "type": "REPEAT1",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_pragma_part"
-              }
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": "OPTIONS"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "IMPOSSIBLE"
+                    }
+                  ]
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_pragma_part"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "BUILTIN"
+                },
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "PREC",
+                      "value": 1,
+                      "content": {
+                        "type": "STRING",
+                        "value": "REWRITE"
+                      }
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_pragma_part"
+                    }
+                  ]
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_pragma_part"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "REWRITE"
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_pragma_part"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": "STATIC"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "INLINE"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "NOINLINE"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "NOT_PROJECTION_LIKE"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "INJECTIVE"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "INJECTIVE_FOR_INFERENCE"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "ETA"
+                    }
+                  ]
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_pragma_part"
+                }
+              ]
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "DISPLAY"
+                },
+                {
+                  "type": "REPEAT1",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_pragma_part"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": "OVERLAPPABLE"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "OVERLAPPING"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "OVERLAPS"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "INCOHERENT"
+                    }
+                  ]
+                },
+                {
+                  "type": "REPEAT1",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_pragma_part"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "MEASURE"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_pragma_part"
+                }
+              ]
+            },
+            {
+              "type": "STRING",
+              "value": "ETA_EQUALITY"
+            },
+            {
+              "type": "STRING",
+              "value": "NO_TERMINATION_CHECK"
+            },
+            {
+              "type": "STRING",
+              "value": "NON_TERMINATING"
+            },
+            {
+              "type": "STRING",
+              "value": "TERMINATING"
+            },
+            {
+              "type": "STRING",
+              "value": "NON_COVERING"
+            },
+            {
+              "type": "STRING",
+              "value": "CATCHALL"
+            },
+            {
+              "type": "STRING",
+              "value": "NO_POSITIVITY_CHECK"
+            },
+            {
+              "type": "STRING",
+              "value": "NO_UNIVERSE_CHECK"
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "POLARITY"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_pragma_part"
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_pragma_part"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "WARNING_ON_USAGE"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_pragma_part"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "string"
+                }
+              ]
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "WARNING_ON_IMPORT"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "string"
+                }
+              ]
             },
             {
               "type": "SEQ",
@@ -2634,6 +2736,14 @@
                 {
                   "type": "STRING",
                   "value": "COMPILE"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_fpragma_part"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_fpragma_part"
                 },
                 {
                   "type": "REPEAT1",
@@ -6392,7 +6502,7 @@
     },
     "integer": {
       "type": "PATTERN",
-      "value": "\\-?([0-9]+(_[0-9]+)*|0x[0-9A-Fa-f]+(_[0-9A-Fa-f]+)*|0b[01]+(_[01]+)*)"
+      "value": "-?([0-9]+(_[0-9]+)*|0x[0-9A-Fa-f]+(_[0-9A-Fa-f]+)*|0b[01]+(_[01]+)*)"
     },
     "float": {
       "type": "TOKEN",
@@ -6401,7 +6511,7 @@
         "members": [
           {
             "type": "PATTERN",
-            "value": "\\-?([0-9]+(_[0-9]+)*|0x[0-9A-Fa-f]+(_[0-9A-Fa-f]+)*|0b[01]+(_[01]+)*)"
+            "value": "-?([0-9]+(_[0-9]+)*|0x[0-9A-Fa-f]+(_[0-9A-Fa-f]+)*|0b[01]+(_[01]+)*)"
           },
           {
             "type": "PATTERN",
@@ -6659,7 +6769,7 @@
     },
     {
       "type": "PATTERN",
-      "value": "\\s|\\\\n"
+      "value": "[ \\n\\f\\v\\r]"
     }
   ],
   "conflicts": [],

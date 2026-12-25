@@ -8,7 +8,7 @@ const IDIOM = [['(|', '|)'], ['⦇', '⦈']];
 const PAREN = [['(', ')']];
 
 // numbers and literals
-const integer = /\-?([0-9]+(_[0-9]+)*|0x[0-9A-Fa-f]+(_[0-9A-Fa-f]+)*|0b[01]+(_[01]+)*)/;
+const integer = /-?([0-9]+(_[0-9]+)*|0x[0-9A-Fa-f]+(_[0-9A-Fa-f]+)*|0b[01]+(_[01]+)*)/;
 const float = /-?[0-9]+(\.[0-9]+)?([eE][-+]?[0-9]+)?/;
 
 const { char, string } = (() => {
@@ -49,8 +49,7 @@ module.exports = grammar({
 
   extras: $ => [
     $.comment,
-    // $.pragma,
-    /\s|\\n/,
+    /[ \n\f\v\r]/,
   ],
 
   externals: $ => [
@@ -124,12 +123,6 @@ module.exports = grammar({
       seq('_', '=', $._qid),
       seq('_', '=', '_'),
     )),
-
-    // //////////////////////////////////////////////////////////////////////
-    // Pragmas
-    // //////////////////////////////////////////////////////////////////////
-
-    // TODO
 
     // //////////////////////////////////////////////////////////////////////
     // Top-level Declarations
@@ -574,12 +567,8 @@ module.exports = grammar({
     // Declaration: Pragma
     // //////////////////////////////////////////////////////////////////////
 
-    _pragma_part: _ => token(choice(
-      string,
-      /[^ \t\n\f\v\r"]+/,
-    )),
-
-    _fpragma_part: _ => token(/[^ \t\n\f\v\r]+/),
+    _pragma_part: _ => /[^ \t\n\f\v\r"]+/,
+    _fpragma_part: _ => /[^ \t\n\f\v\r]+/,
 
     _fpragma: $ => repeat1(choice(
       $._fpragma_part,
@@ -590,8 +579,55 @@ module.exports = grammar({
     pragma: $ => seq(
       alias($._pragma_open, '{-#'),
       choice(
-        repeat1($._pragma_part),
-        seq('COMPILE', repeat1($._fpragma_part)),
+        // accepts PragmaStrings
+        seq(
+          choice('OPTIONS', 'IMPOSSIBLE'),
+          repeat($._pragma_part)),
+
+        // accepts (string/REWRITE), PragmaQName
+        seq('BUILTIN',
+          choice(prec(1, 'REWRITE'), $._pragma_part),
+          repeat($._pragma_part)),
+
+        // accepts PragmaQNames
+        seq('REWRITE', repeat($._pragma_part)),
+
+        // accepts PragmaQName
+        seq(
+          choice('STATIC', 'INLINE', 'NOINLINE', 'NOT_PROJECTION_LIKE',
+            'INJECTIVE', 'INJECTIVE_FOR_INFERENCE', 'ETA'),
+          $._pragma_part),
+
+        // accepts string, PragmaStrings
+        seq('DISPLAY', repeat1($._pragma_part)),
+
+        // accepts PragmaQNames1
+        seq(
+          choice('OVERLAPPABLE', 'OVERLAPPING', 'OVERLAPS', 'INCOHERENT'),
+          repeat1($._pragma_part)),
+
+        // accepts PragmaName
+        seq('MEASURE', $._pragma_part),
+
+        // accepts nothing else
+        'ETA_EQUALITY',
+        'NO_TERMINATION_CHECK',
+        'NON_TERMINATING',
+        'TERMINATING',
+        'NON_COVERING',
+        'CATCHALL',
+        'NO_POSITIVITY_CHECK',
+        'NO_UNIVERSE_CHECK',
+
+        // PragmaName, Polarities
+        seq('POLARITY', $._pragma_part, repeat($._pragma_part)),
+
+        // PragmaQName, literal
+        seq('WARNING_ON_USAGE', $._pragma_part, $.string),
+        seq('WARNING_ON_IMPORT', $.string),
+
+        // foreign pragmas
+        seq('COMPILE', $._fpragma_part, $._fpragma_part, repeat1($._fpragma_part)),
         seq('FOREIGN',
           field('backend', $._fpragma_part),
           field('code', $._fpragma),

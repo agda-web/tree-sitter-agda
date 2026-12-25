@@ -2042,6 +2042,16 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "string",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -3270,6 +3280,10 @@
     "named": false
   },
   {
+    "type": "BUILTIN",
+    "named": false
+  },
+  {
     "type": "CATCHALL",
     "named": false
   },
@@ -3278,7 +3292,91 @@
     "named": false
   },
   {
+    "type": "DISPLAY",
+    "named": false
+  },
+  {
+    "type": "ETA",
+    "named": false
+  },
+  {
+    "type": "ETA_EQUALITY",
+    "named": false
+  },
+  {
     "type": "FOREIGN",
+    "named": false
+  },
+  {
+    "type": "IMPOSSIBLE",
+    "named": false
+  },
+  {
+    "type": "INCOHERENT",
+    "named": false
+  },
+  {
+    "type": "INJECTIVE",
+    "named": false
+  },
+  {
+    "type": "INJECTIVE_FOR_INFERENCE",
+    "named": false
+  },
+  {
+    "type": "INLINE",
+    "named": false
+  },
+  {
+    "type": "MEASURE",
+    "named": false
+  },
+  {
+    "type": "NOINLINE",
+    "named": false
+  },
+  {
+    "type": "NON_COVERING",
+    "named": false
+  },
+  {
+    "type": "NON_TERMINATING",
+    "named": false
+  },
+  {
+    "type": "NOT_PROJECTION_LIKE",
+    "named": false
+  },
+  {
+    "type": "NO_POSITIVITY_CHECK",
+    "named": false
+  },
+  {
+    "type": "NO_TERMINATION_CHECK",
+    "named": false
+  },
+  {
+    "type": "NO_UNIVERSE_CHECK",
+    "named": false
+  },
+  {
+    "type": "OPTIONS",
+    "named": false
+  },
+  {
+    "type": "OVERLAPPABLE",
+    "named": false
+  },
+  {
+    "type": "OVERLAPPING",
+    "named": false
+  },
+  {
+    "type": "OVERLAPS",
+    "named": false
+  },
+  {
+    "type": "POLARITY",
     "named": false
   },
   {
@@ -3290,7 +3388,27 @@
     "named": true
   },
   {
+    "type": "REWRITE",
+    "named": false
+  },
+  {
+    "type": "STATIC",
+    "named": false
+  },
+  {
     "type": "Set",
+    "named": false
+  },
+  {
+    "type": "TERMINATING",
+    "named": false
+  },
+  {
+    "type": "WARNING_ON_IMPORT",
+    "named": false
+  },
+  {
+    "type": "WARNING_ON_USAGE",
     "named": false
   },
   {

@@ -4,13 +4,15 @@ Pragmas
 
 {-# NON_TERMINATING #-}
 {-# OPTIONS --type-in-type #-}
-{-# IMPORT "something" #-}
+{-# BUILTIN REWRITE _↦_ #-}
 {-# CATCHALL #-}
 {-# NO_POSITIVITY_CHECK #-}
+{-# POLARITY ∥_∥ ++ #-}
 
 ---
 
 (source_file
+    (pragma)
     (pragma)
     (pragma)
     (pragma)
@@ -41,7 +43,7 @@ Please use Foreign.Haskell.Coerce.coerce instead."
 ---
 
 (source_file
-    (pragma)
+    (pragma (string))
     (pragma))
 
 ==================
