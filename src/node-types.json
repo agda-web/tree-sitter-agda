@@ -75,6 +75,10 @@
           "named": true
         },
         {
+          "type": "opaque",
+          "named": true
+        },
+        {
           "type": "open",
           "named": true
         },
@@ -108,6 +112,10 @@
         },
         {
           "type": "syntax_",
+          "named": true
+        },
+        {
+          "type": "unfolding",
           "named": true
         },
         {
@@ -305,6 +313,10 @@
           "named": true
         },
         {
+          "type": "opaque",
+          "named": true
+        },
+        {
           "type": "open",
           "named": true
         },
@@ -338,6 +350,10 @@
         },
         {
           "type": "syntax_",
+          "named": true
+        },
+        {
+          "type": "unfolding",
           "named": true
         },
         {
@@ -416,6 +432,10 @@
           "named": true
         },
         {
+          "type": "opaque",
+          "named": true
+        },
+        {
           "type": "open",
           "named": true
         },
@@ -453,6 +473,10 @@
         },
         {
           "type": "typed_binding",
+          "named": true
+        },
+        {
+          "type": "unfolding",
           "named": true
         },
         {
@@ -860,6 +884,10 @@
           "named": true
         },
         {
+          "type": "opaque",
+          "named": true
+        },
+        {
           "type": "open",
           "named": true
         },
@@ -893,6 +921,10 @@
         },
         {
           "type": "syntax_",
+          "named": true
+        },
+        {
+          "type": "unfolding",
           "named": true
         },
         {
@@ -1060,6 +1092,10 @@
           "named": true
         },
         {
+          "type": "opaque",
+          "named": true
+        },
+        {
           "type": "open",
           "named": true
         },
@@ -1093,6 +1129,10 @@
         },
         {
           "type": "syntax_",
+          "named": true
+        },
+        {
+          "type": "unfolding",
           "named": true
         },
         {
@@ -1229,6 +1269,10 @@
           "named": true
         },
         {
+          "type": "opaque",
+          "named": true
+        },
+        {
           "type": "open",
           "named": true
         },
@@ -1262,6 +1306,10 @@
         },
         {
           "type": "syntax_",
+          "named": true
+        },
+        {
+          "type": "unfolding",
           "named": true
         },
         {
@@ -1336,6 +1384,10 @@
           "named": true
         },
         {
+          "type": "opaque",
+          "named": true
+        },
+        {
           "type": "open",
           "named": true
         },
@@ -1373,6 +1425,10 @@
         },
         {
           "type": "typed_binding",
+          "named": true
+        },
+        {
+          "type": "unfolding",
           "named": true
         },
         {
@@ -1535,6 +1591,10 @@
           "named": true
         },
         {
+          "type": "opaque",
+          "named": true
+        },
+        {
           "type": "open",
           "named": true
         },
@@ -1568,6 +1628,121 @@
         },
         {
           "type": "syntax_",
+          "named": true
+        },
+        {
+          "type": "unfolding",
+          "named": true
+        },
+        {
+          "type": "unquote_decl",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "opaque",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "abstract",
+          "named": true
+        },
+        {
+          "type": "constructor",
+          "named": true
+        },
+        {
+          "type": "data",
+          "named": true
+        },
+        {
+          "type": "data_signature",
+          "named": true
+        },
+        {
+          "type": "fields",
+          "named": true
+        },
+        {
+          "type": "function",
+          "named": true
+        },
+        {
+          "type": "generalize",
+          "named": true
+        },
+        {
+          "type": "infix",
+          "named": true
+        },
+        {
+          "type": "instance",
+          "named": true
+        },
+        {
+          "type": "macro",
+          "named": true
+        },
+        {
+          "type": "module",
+          "named": true
+        },
+        {
+          "type": "module_macro",
+          "named": true
+        },
+        {
+          "type": "mutual",
+          "named": true
+        },
+        {
+          "type": "opaque",
+          "named": true
+        },
+        {
+          "type": "open",
+          "named": true
+        },
+        {
+          "type": "pattern",
+          "named": true
+        },
+        {
+          "type": "postulate",
+          "named": true
+        },
+        {
+          "type": "pragma",
+          "named": true
+        },
+        {
+          "type": "primitive",
+          "named": true
+        },
+        {
+          "type": "private",
+          "named": true
+        },
+        {
+          "type": "record",
+          "named": true
+        },
+        {
+          "type": "record_signature",
+          "named": true
+        },
+        {
+          "type": "syntax_",
+          "named": true
+        },
+        {
+          "type": "unfolding",
           "named": true
         },
         {
@@ -1692,6 +1867,10 @@
           "named": true
         },
         {
+          "type": "opaque",
+          "named": true
+        },
+        {
           "type": "open",
           "named": true
         },
@@ -1725,6 +1904,10 @@
         },
         {
           "type": "syntax_",
+          "named": true
+        },
+        {
+          "type": "unfolding",
           "named": true
         },
         {
@@ -1830,6 +2013,10 @@
           "named": true
         },
         {
+          "type": "opaque",
+          "named": true
+        },
+        {
           "type": "open",
           "named": true
         },
@@ -1863,6 +2050,10 @@
         },
         {
           "type": "syntax_",
+          "named": true
+        },
+        {
+          "type": "unfolding",
           "named": true
         },
         {
@@ -2061,6 +2252,10 @@
           "named": true
         },
         {
+          "type": "opaque",
+          "named": true
+        },
+        {
           "type": "open",
           "named": true
         },
@@ -2114,6 +2309,10 @@
         },
         {
           "type": "syntax_",
+          "named": true
+        },
+        {
+          "type": "unfolding",
           "named": true
         },
         {
@@ -2378,6 +2577,10 @@
           "named": true
         },
         {
+          "type": "opaque",
+          "named": true
+        },
+        {
           "type": "open",
           "named": true
         },
@@ -2411,6 +2614,10 @@
         },
         {
           "type": "syntax_",
+          "named": true
+        },
+        {
+          "type": "unfolding",
           "named": true
         },
         {
@@ -2602,6 +2809,10 @@
           "named": true
         },
         {
+          "type": "opaque",
+          "named": true
+        },
+        {
           "type": "open",
           "named": true
         },
@@ -2642,7 +2853,26 @@
           "named": true
         },
         {
+          "type": "unfolding",
+          "named": true
+        },
+        {
           "type": "unquote_decl",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "unfolding",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "qid",
           "named": true
         }
       ]
@@ -2775,6 +3005,10 @@
           "named": true
         },
         {
+          "type": "opaque",
+          "named": true
+        },
+        {
           "type": "open",
           "named": true
         },
@@ -2808,6 +3042,10 @@
         },
         {
           "type": "syntax_",
+          "named": true
+        },
+        {
+          "type": "unfolding",
           "named": true
         },
         {
@@ -3038,6 +3276,10 @@
     "named": false
   },
   {
+    "type": "opaque",
+    "named": false
+  },
+  {
     "type": "open",
     "named": false
   },
@@ -3103,6 +3345,10 @@
   },
   {
     "type": "to",
+    "named": false
+  },
+  {
+    "type": "unfolding",
     "named": false
   },
   {

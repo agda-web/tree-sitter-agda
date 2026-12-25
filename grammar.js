@@ -138,10 +138,7 @@ module.exports = grammar({
     // Declarations0
     // indented, 0 or more declarations
     _declarations: $ => layout($, $._declarations1),
-    _declarations0: $ => choice(
-      seq($._vopen, $._vclose),
-      $._declarations,
-    ),
+    _declarations0: $ => layout($, optional($._declarations1)),
     _declarations1: $ => seq(
       $._declaration,
       optional(choice(
@@ -167,7 +164,7 @@ module.exports = grammar({
       $.macro,
       $.postulate,
       $.primitive,
-      $.open,
+      $.open,  // also Import
       $.module_macro,
       $.module,
       $.pragma,
@@ -175,9 +172,9 @@ module.exports = grammar({
       $.pattern,
       $.unquote_decl,
       $.constructor,
+      $.opaque,
+      $.unfolding,
     ),
-
-    constructor: $ => seq('data', '_', 'where', $._declarations0),
 
     // //////////////////////////////////////////////////////////////////////
     // Declaration: Field
@@ -336,13 +333,18 @@ module.exports = grammar({
 
     // RecordDeclarations
     record_declarations_block: $ => layout($,
-      // FIXME: do not want to deal with conflicts
-      optional(sepR(
-        $._semi,
-        choice(
-          $._record_directive,
-          $._declaration,
-        )))),
+      choice(
+        optional($._record_directives),
+        seq(optional($._record_directives), $._semi, $._declarations1),
+        $._declarations1,
+      ),
+    ),
+
+    // RecordDirectives
+    _record_directives: $ => seq(
+      optional(seq(optional($._record_directives), $._semi)),
+      $._record_directive,
+    ),
 
     // RecordDirective
     _record_directive: $ => choice(
@@ -352,6 +354,7 @@ module.exports = grammar({
       $.record_eta,
       $.record_pattern_matching,
     ),
+
     // RecordConstructorName/RecordConstructorName
     record_constructor: $ => seq('constructor', $.id),
 
@@ -359,12 +362,6 @@ module.exports = grammar({
     record_constructor_instance: $ => seq(
       'instance',
       layout($, $.record_constructor),
-    ),
-
-    // RecordInduction
-    record_induction: _ => choice(
-      'inductive',
-      'coinductive',
     ),
 
     // RecordEta
@@ -375,6 +372,8 @@ module.exports = grammar({
 
     // RecordPatternMatching
     record_pattern_matching: _ => 'pattern',
+    // RecordInduction
+    record_induction: _ => choice('inductive', 'coinductive'),
 
     // //////////////////////////////////////////////////////////////////////
     // Declaration: Record Signature
@@ -680,6 +679,26 @@ module.exports = grammar({
       seq('unquoteDecl', $._ids, '=', $.expr),
       seq('unquoteDef', $._ids, '=', $.expr),
     ),
+
+    // //////////////////////////////////////////////////////////////////////
+    // Declaration: Constructor
+    // //////////////////////////////////////////////////////////////////////
+
+    constructor: $ => seq('data', '_', 'where', $._declarations0),
+
+    // //////////////////////////////////////////////////////////////////////
+    // Declaration: Opaque
+    // //////////////////////////////////////////////////////////////////////
+
+    // Opaque
+    opaque: $ => seq('opaque', $._declarations0),
+
+    // //////////////////////////////////////////////////////////////////////
+    // Declaration: Unfolding
+    // //////////////////////////////////////////////////////////////////////
+
+    // Unfolding
+    unfolding: $ => seq('unfolding', repeat($._qid)),
 
     // //////////////////////////////////////////////////////////////////////
     // Expressions (terms and types)

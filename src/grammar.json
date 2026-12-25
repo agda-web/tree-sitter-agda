@@ -292,24 +292,27 @@
       ]
     },
     "_declarations0": {
-      "type": "CHOICE",
+      "type": "SEQ",
       "members": [
         {
-          "type": "SEQ",
+          "type": "SYMBOL",
+          "name": "_vopen"
+        },
+        {
+          "type": "CHOICE",
           "members": [
             {
               "type": "SYMBOL",
-              "name": "_vopen"
+              "name": "_declarations1"
             },
             {
-              "type": "SYMBOL",
-              "name": "_vclose"
+              "type": "BLANK"
             }
           ]
         },
         {
           "type": "SYMBOL",
-          "name": "_declarations"
+          "name": "_vclose"
         }
       ]
     },
@@ -446,27 +449,14 @@
         {
           "type": "SYMBOL",
           "name": "constructor"
-        }
-      ]
-    },
-    "constructor": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "STRING",
-          "value": "data"
-        },
-        {
-          "type": "STRING",
-          "value": "_"
-        },
-        {
-          "type": "STRING",
-          "value": "where"
         },
         {
           "type": "SYMBOL",
-          "name": "_declarations0"
+          "name": "opaque"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "unfolding"
         }
       ]
     },
@@ -1419,6 +1409,18 @@
           "type": "CHOICE",
           "members": [
             {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_record_directives"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
               "type": "SEQ",
               "members": [
                 {
@@ -1426,38 +1428,59 @@
                   "members": [
                     {
                       "type": "SYMBOL",
-                      "name": "_record_directive"
+                      "name": "_record_directives"
                     },
                     {
-                      "type": "SYMBOL",
-                      "name": "_declaration"
+                      "type": "BLANK"
                     }
                   ]
                 },
                 {
-                  "type": "REPEAT",
-                  "content": {
-                    "type": "SEQ",
-                    "members": [
-                      {
-                        "type": "SYMBOL",
-                        "name": "_semi"
-                      },
-                      {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "SYMBOL",
-                            "name": "_record_directive"
-                          },
-                          {
-                            "type": "SYMBOL",
-                            "name": "_declaration"
-                          }
-                        ]
-                      }
-                    ]
-                  }
+                  "type": "SYMBOL",
+                  "name": "_semi"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_declarations1"
+                }
+              ]
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_declarations1"
+            }
+          ]
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_vclose"
+        }
+      ]
+    },
+    "_record_directives": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "_record_directives"
+                    },
+                    {
+                      "type": "BLANK"
+                    }
+                  ]
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_semi"
                 }
               ]
             },
@@ -1468,7 +1491,7 @@
         },
         {
           "type": "SYMBOL",
-          "name": "_vclose"
+          "name": "_record_directive"
         }
       ]
     },
@@ -1536,19 +1559,6 @@
         }
       ]
     },
-    "record_induction": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "STRING",
-          "value": "inductive"
-        },
-        {
-          "type": "STRING",
-          "value": "coinductive"
-        }
-      ]
-    },
     "record_eta": {
       "type": "CHOICE",
       "members": [
@@ -1565,6 +1575,19 @@
     "record_pattern_matching": {
       "type": "STRING",
       "value": "pattern"
+    },
+    "record_induction": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "inductive"
+        },
+        {
+          "type": "STRING",
+          "value": "coinductive"
+        }
+      ]
     },
     "record_signature": {
       "type": "SEQ",
@@ -3161,6 +3184,56 @@
               "name": "expr"
             }
           ]
+        }
+      ]
+    },
+    "constructor": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "data"
+        },
+        {
+          "type": "STRING",
+          "value": "_"
+        },
+        {
+          "type": "STRING",
+          "value": "where"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_declarations0"
+        }
+      ]
+    },
+    "opaque": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "opaque"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_declarations0"
+        }
+      ]
+    },
+    "unfolding": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "unfolding"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_qid"
+          }
         }
       ]
     },
