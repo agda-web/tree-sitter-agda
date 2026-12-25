@@ -87,10 +87,6 @@
           "named": true
         },
         {
-          "type": "open_import",
-          "named": true
-        },
-        {
           "type": "pattern",
           "named": true
         },
@@ -338,10 +334,6 @@
           "named": true
         },
         {
-          "type": "open_import",
-          "named": true
-        },
-        {
           "type": "pattern",
           "named": true
         },
@@ -462,10 +454,6 @@
         },
         {
           "type": "open",
-          "named": true
-        },
-        {
-          "type": "open_import",
           "named": true
         },
         {
@@ -829,6 +817,10 @@
         {
           "type": "module_name",
           "named": true
+        },
+        {
+          "type": "open",
+          "named": true
         }
       ]
     }
@@ -945,10 +937,6 @@
         },
         {
           "type": "open",
-          "named": true
-        },
-        {
-          "type": "open_import",
           "named": true
         },
         {
@@ -1164,10 +1152,6 @@
           "named": true
         },
         {
-          "type": "open_import",
-          "named": true
-        },
-        {
           "type": "pattern",
           "named": true
         },
@@ -1349,10 +1333,6 @@
           "named": true
         },
         {
-          "type": "open_import",
-          "named": true
-        },
-        {
           "type": "pattern",
           "named": true
         },
@@ -1469,10 +1449,6 @@
         },
         {
           "type": "open",
-          "named": true
-        },
-        {
-          "type": "open_import",
           "named": true
         },
         {
@@ -1687,10 +1663,6 @@
           "named": true
         },
         {
-          "type": "open_import",
-          "named": true
-        },
-        {
           "type": "pattern",
           "named": true
         },
@@ -1806,10 +1778,6 @@
           "named": true
         },
         {
-          "type": "open_import",
-          "named": true
-        },
-        {
           "type": "pattern",
           "named": true
         },
@@ -1858,30 +1826,7 @@
     "fields": {},
     "children": {
       "multiple": true,
-      "required": true,
-      "types": [
-        {
-          "type": "atom",
-          "named": true
-        },
-        {
-          "type": "import_directive",
-          "named": true
-        },
-        {
-          "type": "module_name",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "open_import",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": true,
+      "required": false,
       "types": [
         {
           "type": "atom",
@@ -1995,10 +1940,6 @@
         },
         {
           "type": "open",
-          "named": true
-        },
-        {
-          "type": "open_import",
           "named": true
         },
         {
@@ -2159,10 +2100,6 @@
         },
         {
           "type": "open",
-          "named": true
-        },
-        {
-          "type": "open_import",
           "named": true
         },
         {
@@ -2411,10 +2348,6 @@
         },
         {
           "type": "open",
-          "named": true
-        },
-        {
-          "type": "open_import",
           "named": true
         },
         {
@@ -2747,10 +2680,6 @@
           "named": true
         },
         {
-          "type": "open_import",
-          "named": true
-        },
-        {
           "type": "pattern",
           "named": true
         },
@@ -2987,10 +2916,6 @@
           "named": true
         },
         {
-          "type": "open_import",
-          "named": true
-        },
-        {
           "type": "pattern",
           "named": true
         },
@@ -3188,10 +3113,6 @@
         },
         {
           "type": "open",
-          "named": true
-        },
-        {
-          "type": "open_import",
           "named": true
         },
         {

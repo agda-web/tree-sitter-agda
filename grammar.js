@@ -163,7 +163,7 @@ module.exports = grammar({
       $.macro,
       $.postulate,
       $.primitive,
-      $._import,
+      $.import,
       $.open,
       $.module_macro,
       $.module,
@@ -466,14 +466,8 @@ module.exports = grammar({
     // Declaration: Import
     // //////////////////////////////////////////////////////////////////////
 
-    _import: $ => choice(
-      $.open_import,
-      alias($._import_tail, $.import),
-    ),
-
-    open_import: $ => seq('open', $._import_tail),
-
-    _import_tail: $ => seq(
+    import: $ => seq(
+      optional(alias('open', $.open)),
       'import',
       $.module_name,
       optional($._application3),
@@ -483,7 +477,6 @@ module.exports = grammar({
     // //////////////////////////////////////////////////////////////////////
     // Declaration: Open
     // //////////////////////////////////////////////////////////////////////
-
 
     open: $ => seq('open', $.module_name, choice(
       seq(

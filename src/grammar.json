@@ -424,7 +424,7 @@
         },
         {
           "type": "SYMBOL",
-          "name": "_import"
+          "name": "import"
         },
         {
           "type": "SYMBOL",
@@ -1796,40 +1796,26 @@
         }
       ]
     },
-    "_import": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "open_import"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_import_tail"
-          },
-          "named": true,
-          "value": "import"
-        }
-      ]
-    },
-    "open_import": {
+    "import": {
       "type": "SEQ",
       "members": [
         {
-          "type": "STRING",
-          "value": "open"
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "STRING",
+                "value": "open"
+              },
+              "named": true,
+              "value": "open"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
         },
-        {
-          "type": "SYMBOL",
-          "name": "_import_tail"
-        }
-      ]
-    },
-    "_import_tail": {
-      "type": "SEQ",
-      "members": [
         {
           "type": "STRING",
           "value": "import"

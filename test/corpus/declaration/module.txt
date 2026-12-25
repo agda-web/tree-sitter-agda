@@ -45,7 +45,7 @@ open import A b c public using (a; module C) hiding (xs) renaming (module ys to 
 ---
 
 (source_file
-    (open_import (module_name (qid))
+    (import (open) (module_name (qid))
       (atom (qid)) (atom (qid))
       (import_directive)
       (import_directive (id) (id))
