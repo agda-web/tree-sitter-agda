@@ -252,6 +252,11 @@
   },
   {
     "type": "bid",
+    "named": false,
+    "fields": {}
+  },
+  {
+    "type": "bid",
     "named": true,
     "fields": {}
   },
@@ -515,6 +520,11 @@
     }
   },
   {
+    "type": "data_name",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "data_signature",
     "named": true,
     "fields": {},
@@ -644,6 +654,11 @@
         }
       ]
     }
+  },
+  {
+    "type": "field_name",
+    "named": true,
+    "fields": {}
   },
   {
     "type": "fields",
@@ -789,6 +804,11 @@
         }
       ]
     }
+  },
+  {
+    "type": "id",
+    "named": true,
+    "fields": {}
   },
   {
     "type": "import",
@@ -2189,6 +2209,11 @@
     }
   },
   {
+    "type": "qid",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "record",
     "named": true,
     "fields": {},
@@ -3424,10 +3449,6 @@
     "named": false
   },
   {
-    "type": "bid",
-    "named": false
-  },
-  {
     "type": "char",
     "named": true
   },
@@ -3449,10 +3470,6 @@
     "named": false
   },
   {
-    "type": "data_name",
-    "named": true
-  },
-  {
     "type": "do",
     "named": false
   },
@@ -3465,10 +3482,6 @@
     "named": false
   },
   {
-    "type": "field_name",
-    "named": true
-  },
-  {
     "type": "float",
     "named": true
   },
@@ -3479,10 +3492,6 @@
   {
     "type": "hiding",
     "named": false
-  },
-  {
-    "type": "id",
-    "named": true
   },
   {
     "type": "import",
@@ -3571,10 +3580,6 @@
   {
     "type": "public",
     "named": false
-  },
-  {
-    "type": "qid",
-    "named": true
   },
   {
     "type": "quote",

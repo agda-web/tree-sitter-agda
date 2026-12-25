@@ -45,12 +45,17 @@ const { char, string } = (() => {
 module.exports = grammar({
   name: 'agda',
 
-  word: $ => $.id,
+  word: $ => $._id,
 
   extras: $ => [
     $.comment,
     /[ \n\f\v\r]/,
   ],
+
+  reserved: {
+    global: () => [],
+    pragma: () => ['{-#', '#-}'],
+  },
 
   externals: $ => [
     $._dummy,
@@ -89,7 +94,8 @@ module.exports = grammar({
     // //////////////////////////////////////////////////////////////////////
 
     // identifier: http://wiki.portal.chalmers.se/agda/pmwiki.php?n=ReferenceManual.Names
-    id: _ => /([^\s\\.\"\(\)\{\}@\'\\_]|\\[^\sa-zA-Z]|_[^\s;\.\"\(\)\{\}@])[^\s;\.\"\(\)\{\}@]*/,
+    _id: _ => /([^\s\\.\"\(\)\{\}@\'\\_]|\\[^\sa-zA-Z]|_[^\s;\.\"\(\)\{\}@])[^\s;\.\"\(\)\{\}@]*/,
+    id: $ => $._id,
 
     // SpaceIds
     _ids: $ => repeat1($.id),
@@ -567,8 +573,8 @@ module.exports = grammar({
     // Declaration: Pragma
     // //////////////////////////////////////////////////////////////////////
 
-    _pragma_part: _ => /[^ \t\n\f\v\r"]+/,
-    _fpragma_part: _ => /[^ \t\n\f\v\r]+/,
+    _pragma_part:  $ => choice(reserved('pragma', $._id), /[^ \t\n\f\v\r"]+/),
+    _fpragma_part: $ => choice(reserved('pragma', $._id), /[^ \t\n\f\v\r]+/),
 
     _fpragma: $ => repeat1(choice(
       $._fpragma_part,
@@ -586,7 +592,7 @@ module.exports = grammar({
 
         // accepts (string/REWRITE), PragmaQName
         seq('BUILTIN',
-          choice(prec(1, 'REWRITE'), $._pragma_part),
+          choice('REWRITE', $._pragma_part),
           repeat($._pragma_part)),
 
         // accepts PragmaQNames

@@ -1,7 +1,7 @@
 {
   "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/grammar.schema.json",
   "name": "agda",
-  "word": "id",
+  "word": "_id",
   "rules": {
     "source_file": {
       "type": "SEQ",
@@ -101,9 +101,13 @@
         }
       ]
     },
-    "id": {
+    "_id": {
       "type": "PATTERN",
       "value": "([^\\s\\\\.\\\"\\(\\)\\{\\}@\\'\\\\_]|\\\\[^\\sa-zA-Z]|_[^\\s;\\.\\\"\\(\\)\\{\\}@])[^\\s;\\.\\\"\\(\\)\\{\\}@]*"
+    },
+    "id": {
+      "type": "SYMBOL",
+      "name": "_id"
     },
     "_ids": {
       "type": "REPEAT1",
@@ -2411,12 +2415,38 @@
       ]
     },
     "_pragma_part": {
-      "type": "PATTERN",
-      "value": "[^ \\t\\n\\f\\v\\r\"]+"
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "RESERVED",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_id"
+          },
+          "context_name": "pragma"
+        },
+        {
+          "type": "PATTERN",
+          "value": "[^ \\t\\n\\f\\v\\r\"]+"
+        }
+      ]
     },
     "_fpragma_part": {
-      "type": "PATTERN",
-      "value": "[^ \\t\\n\\f\\v\\r]+"
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "RESERVED",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_id"
+          },
+          "context_name": "pragma"
+        },
+        {
+          "type": "PATTERN",
+          "value": "[^ \\t\\n\\f\\v\\r]+"
+        }
+      ]
     },
     "_fpragma": {
       "type": "REPEAT1",
@@ -2506,12 +2536,8 @@
                   "type": "CHOICE",
                   "members": [
                     {
-                      "type": "PREC",
-                      "value": 1,
-                      "content": {
-                        "type": "STRING",
-                        "value": "REWRITE"
-                      }
+                      "type": "STRING",
+                      "value": "REWRITE"
                     },
                     {
                       "type": "SYMBOL",
@@ -6814,5 +6840,17 @@
   ],
   "inline": [],
   "supertypes": [],
-  "reserved": {}
+  "reserved": {
+    "global": [],
+    "pragma": [
+      {
+        "type": "STRING",
+        "value": "{-#"
+      },
+      {
+        "type": "STRING",
+        "value": "#-}"
+      }
+    ]
+  }
 }
