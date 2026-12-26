@@ -213,9 +213,7 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
             lookahead1 = lexer->lookahead;
             column_lookahead = 1;
             if (lookahead1 == '-') {
-                // return false;
                 advance(lexer);
-                lexer->log(lexer, "!!! peeked \"--\", lexing line comment token");
                 while (lexer->lookahead && lexer->lookahead != '\n') {
                     advance(lexer);
                 }
@@ -303,7 +301,15 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
             return true;
         }
 
-        if (lst == LEX_STATE_LAYOUT && valid_symbols[VOPEN]) {
+        if (lst == LEX_STATE_LAYOUT) {
+            // the layout state is unexpected; we simulate an error recovery step by undo the transition
+            // XXX: not sure if this is correct
+            if (!valid_symbols[VOPEN]) {
+                lexer->log(lexer, "!!! LAYOUT but cannot emit a vopen here; popping out state");
+                (void) array_pop(&scanner->lex_state);
+                continue;
+            }
+
             lexer->log(lexer, "!!! LAYOUT, newLayoutBlock: prev layout size %u", scanner->open_layout.size);
             // --- endWith newLayoutBlock
             //   1. popLexState
