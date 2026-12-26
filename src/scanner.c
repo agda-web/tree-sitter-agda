@@ -15,6 +15,8 @@ enum TokenType {
     PRAGMA_VCLOSE,
     WITH_BEGIN,
     KEYWORD_IN,
+    KEYWORD_WHERE,
+    KEYWORD_MODULE,
 };
 
 typedef enum {
@@ -34,12 +36,28 @@ static const char* lex_state_names[] = {
 };
 
 typedef struct {
+    enum TokenType sym;
+    const char *kw;
+} SCLS;
+
+// some layout-sensitive keywords where we should prioritize closing a layout
+static const SCLS should_close_layout_spec[] = {
+    // - let ... "in" whose "in" should also close a layout
+    {KEYWORD_IN,     "in"},
+    // - do ... "where"
+    {KEYWORD_WHERE,  "where"},
+    // - do ... "module" xxx where
+    {KEYWORD_MODULE, "module"},
+    {0, NULL},
+};
+
+typedef struct {
     Array(LexState) lex_state;
     Array(uint32_t) open_layout;
     bool cur_layout_confirmed;
 } Scanner;
 
-#define LAYOUT_CONFIRMED_FLAG (1 << 31)
+#define LAYOUT_CONFIRMED_FLAG ((uint32_t)1 << 31)
 
 static inline void advance(TSLexer *lexer) { lexer->advance(lexer, false); }
 
@@ -64,6 +82,15 @@ static inline bool can_delimit_agda_id(int32_t c) {
     return (c >= 0 && c <= 32) || c == 0x7f ||
         c == '"' || c == '(' || c == ')' || c == '.' ||
         c == ';' || c == '@' || c == '{' || c == '}';
+}
+
+static bool scan_keyword(TSLexer *lexer, const char *kw) {
+    advance(lexer);
+    for (; *kw; kw++) {
+        if (lexer->lookahead != *kw) return false;
+        advance(lexer);
+    }
+    return lexer->eof(lexer) || can_delimit_agda_id(lexer->lookahead);
 }
 
 static void nestedComment(TSLexer *lexer) {
@@ -160,8 +187,8 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
         }
         lexer->mark_end(lexer);
 
-        // we lookahead at most 2 char
         bool is_eof = lexer->eof(lexer);
+        // we lookahead at most 2 chars that affects later column counting
         int32_t lookahead0 = lexer->lookahead;
         int32_t lookahead1 = 0;
         uint32_t column_lookahead = 0;
@@ -229,48 +256,41 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
         }
 
         // NORMAL/BOL/LAYOUT/EMPTY_LAYOUT
-        if (lst == LEX_STATE_NORMAL) {
-            // special case lexing the token "in" and closing a layout
-            if (lookahead0 == 'i') {
+        if (lst == LEX_STATE_NORMAL && !is_eof) {
+            // we need not update column_lookahead in this if block
+            // because we never get to use it beyond this point
+
+            // approximate Agda's behavior that attempt to closing a layout when meeting a parsing error
+            // XXX: > 1 because we never wants to pop the outermost layout
+            if (!valid_symbols[VCLOSE] || scanner->open_layout.size <= 1) {
+                return false;
+            }
+
+            if (column_lookahead == 0) {
                 advance(lexer);
                 lookahead1 = lexer->lookahead;
-                // column_lookahead = 1;  // not used anymore in this branch
-                if (lookahead1 != 'n') {
-                    return false;
-                }
-                advance(lexer);
-                // column_lookahead = 2;  // not used anymore in this branch
-                if (!can_delimit_agda_id(lexer->lookahead)) {
-                    return false;
-                }
+            } else {
+                assert(column_lookahead == 1);
+            }
 
-                // with ... in, or let ... in that does not need a layout close
-                if (valid_symbols[KEYWORD_IN]) {
-                    lexer->log(lexer, "!!! NORMAL & tokenized 'in': a plain keyword");
-                    lexer->mark_end(lexer);
-                    lexer->result_symbol = KEYWORD_IN;
-                    return true;
-                }
-
-                // let ... "in" whose "in" should also close a layout
-                // FIXME: > 1 because we never wants to pop the outermost layout
-                if (valid_symbols[VCLOSE] && scanner->open_layout.size > 1) {
-                    // Agda seems to handle this via an error token, but I cannot replicate the exact behavior in tree-sitter
-                    lexer->log(lexer, "!!! NORMAL & tokenized 'in': closing a \"let\" block (# open layout=%d)", scanner->open_layout.size);
+            for (int i = 0; should_close_layout_spec[i].kw; i++) {
+                const SCLS spec = should_close_layout_spec[i];
+                if (valid_symbols[spec.sym]) continue;
+                if (lookahead0 == spec.kw[0] &&
+                    lookahead1 == spec.kw[1] &&
+                    scan_keyword(lexer, spec.kw + 2)) {
+                    lexer->log(
+                        lexer,
+                        "!!! NORMAL & tokenized '%s': closing a block (# open layout=%d)",
+                        spec.kw, scanner->open_layout.size);
                     // assert(scanner->open_layout.size > 0);
                     (void) array_pop(&scanner->open_layout);
                     lexer->result_symbol = VCLOSE;
                     return true;
                 }
-
-                lexer->log(lexer, "!!! NORMAL & tokenized 'in', but it is not valid here.");
-                return false;
             }
 
-            // only in normal mode we can fallback to internal lexer
-            if (!is_eof) {
-                return false;
-            }
+            return false;
         }
 
         // taking epsilon-moves
@@ -295,7 +315,7 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
             scanner->cur_layout_confirmed = false;
 
             //   2-2. confirmedLayoutColumn
-            int prevOffs = 0;
+            uint32_t prevOffs = 0;
             for (uint32_t i = scanner->open_layout.size; i--; ) {
                 if (scanner->open_layout.contents[i] & LAYOUT_CONFIRMED_FLAG) {
                     prevOffs = scanner->open_layout.contents[i] ^ LAYOUT_CONFIRMED_FLAG;

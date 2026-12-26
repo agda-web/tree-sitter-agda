@@ -30,7 +30,9 @@ module.exports = grammar({
     $._pragma_open,
     $._pragma_vclose,
     $._with_begin,
-    $._keyword_in,
+    'in',
+    'where',
+    'module',
   ],
 
   rules: {
@@ -643,7 +645,7 @@ module.exports = grammar({
     // WithExprs
     _with_exprs: $ => seq(
       $._atoms,
-      optional(seq(alias($._keyword_in, 'in'), $.id)),
+      optional(seq('in', $.id)),
       optional(seq('|', $._with_exprs)),
     ),
 
@@ -720,7 +722,7 @@ module.exports = grammar({
       'let',
       $._declarations,
       // LetBody
-      optional(seq(alias($._keyword_in, 'in'), $.expr)),
+      optional(seq('in', $.expr)),
     )),
 
     // LamBindings
