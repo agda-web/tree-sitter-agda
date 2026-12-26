@@ -164,3 +164,65 @@ g = b
     (rhs
       (expr
         (atom (qid))))))
+
+==================
+do where
+==================
+
+f = do
+  a
+  where
+    a : Set
+g = f
+
+---
+
+(source_file
+  (function
+    (lhs
+      (atom (qid)))
+    (rhs
+      (expr
+        (do
+          (stmt
+            (atom (qid))))))
+    (where
+      (function
+        (lhs
+          (function_name
+            (atom (qid))))
+        (rhs
+          (expr
+            (atom
+              (SetN)))))))
+  (function
+    (lhs (atom (qid)))
+    (rhs (expr (atom (qid))))))
+
+==================
+do module where
+==================
+
+f = do
+  a
+  module M where
+    a = Set
+g = f
+
+---
+
+(source_file
+  (function
+    (lhs (atom (qid)))
+    (rhs
+      (expr
+        (do
+          (stmt (atom (qid))))))
+    (where
+      (bid)
+      (function
+        (lhs (atom (qid)))
+        (rhs (expr (atom (SetN)))))))
+  (function
+    (lhs (atom (qid)))
+    (rhs (expr (atom (qid))))))

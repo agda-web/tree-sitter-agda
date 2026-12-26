@@ -16,25 +16,43 @@ _ = "Привет \"мир\"\n"
 (source_file
   (function
     (lhs (atom))
-    (rhs (expr (atom (literal (string))))))
+    (rhs (expr (atom (string)))))
   (function
     (lhs (atom))
-    (rhs (expr (atom (literal (string))))))
+    (rhs (expr (atom (string)))))
   (function
     (lhs (atom))
-    (rhs (expr (atom (literal (string))))))
+    (rhs (expr (atom (string)))))
   (function
     (lhs (atom))
-    (rhs (expr (atom (literal (string))))))
+    (rhs (expr (atom (string)))))
   (function
     (lhs (atom))
-    (rhs (expr (atom (literal (string))))))
+    (rhs (expr (atom (string)))))
   (function
     (lhs (atom))
-    (rhs (expr (atom (literal (string))))))
+    (rhs (expr (atom (string)))))
   (function
     (lhs (atom))
-    (rhs (expr (atom (literal (string))))))
+    (rhs (expr (atom (string)))))
   (function
     (lhs (atom))
-    (rhs (expr (atom (literal (string)))))))
+    (rhs (expr (atom (string))))))
+
+==================
+String gap
+==================
+
+s = "aaa\         \bbb"
+
+---
+
+(source_file
+  (function
+    (lhs
+      (atom
+        (qid)))
+    (rhs
+      (expr
+        (atom
+          (string))))))

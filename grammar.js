@@ -66,11 +66,14 @@ module.exports = grammar({
     $._pragma_open,
     $._pragma_vclose,
     $._with_begin,
-    $._keyword_in,
+    'in',
+    'where',
+    'module',
   ],
 
   supertypes: $ => [
     $._declaration,
+    $._literal,
   ],
 
   rules: {
@@ -747,7 +750,7 @@ module.exports = grammar({
     // WithExprs
     _with_exprs: $ => seq(
       $._application3,
-      optional(seq(alias($._keyword_in, 'in'), $.id)),
+      optional(seq('in', $.id)),
       optional(seq('|', $._with_exprs)),
     ),
 
@@ -810,7 +813,7 @@ module.exports = grammar({
       'let',
       $._declarations,
       // LetBody
-      optional(seq(alias($._keyword_in, 'in'), $.expr)),
+      optional(seq('in', $.expr)),
     )),
 
     lambda: $ => seq(
@@ -954,7 +957,7 @@ module.exports = grammar({
 
     // ExprOrAttr
     _expr_or_attr: $ => choice(
-      $.literal,
+      $._literal,
       $._qid,
       paren($._expr4),
     ),
@@ -1065,7 +1068,7 @@ module.exports = grammar({
     float: _ => token(choice(integer, float)),
     char: _ => char,
     string: _ => string,
-    literal: $ => choice(
+    _literal: $ => choice(
       $.integer,
       $.char,
       $.string,
