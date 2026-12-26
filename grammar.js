@@ -243,23 +243,24 @@ module.exports = grammar({
     // LHS
     lhs_decl: $ => seq(
       alias($._expr1, $.function_name),
-      optional($.rewrite_equations),
-      optional($.with_expressions),
+      optional($._whs),
     ),
     lhs_defn: $ => prec(1, seq(
       $._expr1,
-      optional($.rewrite_equations),
-      optional($.with_expressions),
+      optional($._whs),
     )),
 
     // RHS
     rhs_decl: $ => seq(':', $.expr),
     rhs_defn: $ => seq('=', $.expr),
 
-    // WHS/WithExpressions
-    with_expressions: $ => seq('with', $._with_begin, alias($._with_exprs, $.expr)),
+    // WHS
+    _whs: $ => repeat1(choice(
+      $.rewrite_equations,
+      $.with_expressions,
+    )),
 
-    // WHS/UnnamedWithExprs
+    with_expressions: $ => seq('with', $._with_begin, alias($._with_exprs, $.expr)),
     rewrite_equations: $ => seq(choice('rewrite', 'using'), $._expr1),
 
     // WhereClause

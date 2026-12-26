@@ -36,6 +36,20 @@ static const char* lex_state_names[] = {
 };
 
 typedef struct {
+    enum TokenType sym;
+    const char *kw;
+} SCLS;
+
+static const SCLS should_close_layout_spec[] = {
+    // - let ... "in" whose "in" should also close a layout
+    {KEYWORD_IN,     "in"},
+    // - do ... "where" or do ... "module" xxx where
+    {KEYWORD_WHERE,  "where"},
+    {KEYWORD_MODULE, "module"},
+    {0, NULL},
+};
+
+typedef struct {
     Array(LexState) lex_state;
     Array(uint32_t) open_layout;
     bool cur_layout_confirmed;
@@ -250,25 +264,19 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
                 return false;
             }
 
-            typedef struct {
-                enum TokenType sym;
-                const char *kw;
-            } SCLS;
-
-            static const SCLS should_close_layout_spec[] = {
-                // - let ... "in" whose "in" should also close a layout
-                {KEYWORD_IN,     "in"},
-                // - do ... "where" or do ... "module" xxx where
-                {KEYWORD_WHERE,  "where"},
-                {KEYWORD_MODULE, "module"},
-                {0, NULL},
-            };
+            if (column_lookahead == 0) {
+                advance(lexer);
+                lookahead1 = lexer->lookahead;
+            } else {
+                assert(column_lookahead == 1);
+            }
 
             for (int i = 0; should_close_layout_spec[i].kw; i++) {
-                SCLS spec = should_close_layout_spec[i];
+                const SCLS spec = should_close_layout_spec[i];
                 if (valid_symbols[spec.sym]) continue;
-                assert(column_lookahead < 2);
-                if (lookahead0 == spec.kw[0] && scan_keyword(lexer, spec.kw + 1)) {
+                if (lookahead0 == spec.kw[0] &&
+                    lookahead1 == spec.kw[1] &&
+                    scan_keyword(lexer, spec.kw + 2)) {
                     lexer->log(
                         lexer,
                         "!!! NORMAL & tokenized '%s': closing a block (# open layout=%d)",

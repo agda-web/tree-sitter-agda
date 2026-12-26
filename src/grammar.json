@@ -974,19 +974,7 @@
           "members": [
             {
               "type": "SYMBOL",
-              "name": "rewrite_equations"
-            },
-            {
-              "type": "BLANK"
-            }
-          ]
-        },
-        {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "with_expressions"
+              "name": "_whs"
             },
             {
               "type": "BLANK"
@@ -1010,19 +998,7 @@
             "members": [
               {
                 "type": "SYMBOL",
-                "name": "rewrite_equations"
-              },
-              {
-                "type": "BLANK"
-              }
-            ]
-          },
-          {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "with_expressions"
+                "name": "_whs"
               },
               {
                 "type": "BLANK"
@@ -1057,6 +1033,22 @@
           "name": "expr"
         }
       ]
+    },
+    "_whs": {
+      "type": "REPEAT1",
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "rewrite_equations"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "with_expressions"
+          }
+        ]
+      }
     },
     "with_expressions": {
       "type": "SEQ",
