@@ -40,11 +40,13 @@ typedef struct {
     const char *kw;
 } SCLS;
 
+// some layout-sensitive keywords where we should prioritize closing a layout
 static const SCLS should_close_layout_spec[] = {
     // - let ... "in" whose "in" should also close a layout
     {KEYWORD_IN,     "in"},
-    // - do ... "where" or do ... "module" xxx where
+    // - do ... "where"
     {KEYWORD_WHERE,  "where"},
+    // - do ... "module" xxx where
     {KEYWORD_MODULE, "module"},
     {0, NULL},
 };
