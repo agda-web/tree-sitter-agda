@@ -30,9 +30,9 @@ module _ {ℓ ℓ′ : Level} {A : Set ℓ} {B : Set ℓ′} where
 
 (source_file
     (module (module_name (qid)))
-    (open (import (module_name (qid))))
-    (open (import (module_name (qid))))
-    (open (import (module_name (qid)))
+    (import (open) (module_name (qid)))
+    (import (open) (module_name (qid)))
+    (import (open) (module_name (qid))
         (import_directive
             (renaming (id) (id))
             (renaming (id) (id)))

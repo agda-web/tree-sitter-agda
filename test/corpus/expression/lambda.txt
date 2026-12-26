@@ -72,28 +72,6 @@ f = \ { a -> b
                 (lambda_clause (atom (qid)) (expr (atom (qid))))
                 (lambda_clause_absurd (atom)))))))
 
-==================
-Clauses in where (skipped: Agda 2.8.0 cannot parse this)
-:skip
-==================
-f = \ where
-      b -> c
-    ; ()
-    ; b -> c
-    ; b -> c
-
----
-
-(source_file
-    (function
-        (lhs
-            (atom (qid)))
-        (rhs
-            (expr (lambda
-                (lambda_clause (atom (qid)) (expr (atom (qid))))
-                (lambda_clause_absurd (atom))
-                (lambda_clause (atom (qid)) (expr (atom (qid))))
-                (lambda_clause (atom (qid)) (expr (atom (qid)))))))))
 
 ==================
 Absurd Lambda Bindings

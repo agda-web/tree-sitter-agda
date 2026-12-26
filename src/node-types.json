@@ -1,5 +1,133 @@
 [
   {
+    "type": "_declaration",
+    "named": true,
+    "subtypes": [
+      {
+        "type": "abstract",
+        "named": true
+      },
+      {
+        "type": "constructor",
+        "named": true
+      },
+      {
+        "type": "data",
+        "named": true
+      },
+      {
+        "type": "data_signature",
+        "named": true
+      },
+      {
+        "type": "fields",
+        "named": true
+      },
+      {
+        "type": "function",
+        "named": true
+      },
+      {
+        "type": "generalize",
+        "named": true
+      },
+      {
+        "type": "import",
+        "named": true
+      },
+      {
+        "type": "infix",
+        "named": true
+      },
+      {
+        "type": "instance",
+        "named": true
+      },
+      {
+        "type": "macro",
+        "named": true
+      },
+      {
+        "type": "module",
+        "named": true
+      },
+      {
+        "type": "module_macro",
+        "named": true
+      },
+      {
+        "type": "mutual",
+        "named": true
+      },
+      {
+        "type": "opaque",
+        "named": true
+      },
+      {
+        "type": "open",
+        "named": true
+      },
+      {
+        "type": "pattern",
+        "named": true
+      },
+      {
+        "type": "postulate",
+        "named": true
+      },
+      {
+        "type": "pragma",
+        "named": true
+      },
+      {
+        "type": "primitive",
+        "named": true
+      },
+      {
+        "type": "private",
+        "named": true
+      },
+      {
+        "type": "record",
+        "named": true
+      },
+      {
+        "type": "record_signature",
+        "named": true
+      },
+      {
+        "type": "syntax_",
+        "named": true
+      },
+      {
+        "type": "unfolding",
+        "named": true
+      },
+      {
+        "type": "unquote_decl",
+        "named": true
+      }
+    ]
+  },
+  {
+    "type": "_literal",
+    "named": true,
+    "subtypes": [
+      {
+        "type": "char",
+        "named": true
+      },
+      {
+        "type": "integer",
+        "named": true
+      },
+      {
+        "type": "string",
+        "named": true
+      }
+    ]
+  },
+  {
     "type": "SetN",
     "named": true,
     "fields": {},
@@ -23,95 +151,7 @@
       "required": false,
       "types": [
         {
-          "type": "abstract",
-          "named": true
-        },
-        {
-          "type": "data",
-          "named": true
-        },
-        {
-          "type": "data_signature",
-          "named": true
-        },
-        {
-          "type": "fields",
-          "named": true
-        },
-        {
-          "type": "function",
-          "named": true
-        },
-        {
-          "type": "generalize",
-          "named": true
-        },
-        {
-          "type": "import",
-          "named": true
-        },
-        {
-          "type": "infix",
-          "named": true
-        },
-        {
-          "type": "instance",
-          "named": true
-        },
-        {
-          "type": "macro",
-          "named": true
-        },
-        {
-          "type": "module",
-          "named": true
-        },
-        {
-          "type": "module_macro",
-          "named": true
-        },
-        {
-          "type": "mutual",
-          "named": true
-        },
-        {
-          "type": "open",
-          "named": true
-        },
-        {
-          "type": "pattern",
-          "named": true
-        },
-        {
-          "type": "postulate",
-          "named": true
-        },
-        {
-          "type": "pragma",
-          "named": true
-        },
-        {
-          "type": "primitive",
-          "named": true
-        },
-        {
-          "type": "private",
-          "named": true
-        },
-        {
-          "type": "record",
-          "named": true
-        },
-        {
-          "type": "record_signature",
-          "named": true
-        },
-        {
-          "type": "syntax",
-          "named": true
-        },
-        {
-          "type": "unquote_decl",
+          "type": "_declaration",
           "named": true
         }
       ]
@@ -131,6 +171,10 @@
         },
         {
           "type": "SetN",
+          "named": true
+        },
+        {
+          "type": "_literal",
           "named": true
         },
         {
@@ -162,10 +206,6 @@
           "named": true
         },
         {
-          "type": "literal",
-          "named": true
-        },
-        {
           "type": "qid",
           "named": true
         },
@@ -182,8 +222,12 @@
     "fields": {},
     "children": {
       "multiple": true,
-      "required": true,
+      "required": false,
       "types": [
+        {
+          "type": "_literal",
+          "named": true
+        },
         {
           "type": "atom",
           "named": true
@@ -206,10 +250,6 @@
         },
         {
           "type": "let",
-          "named": true
-        },
-        {
-          "type": "literal",
           "named": true
         },
         {
@@ -236,6 +276,11 @@
   },
   {
     "type": "bid",
+    "named": false,
+    "fields": {}
+  },
+  {
+    "type": "bid",
     "named": true,
     "fields": {}
   },
@@ -243,6 +288,21 @@
     "type": "catchall_pragma",
     "named": true,
     "fields": {}
+  },
+  {
+    "type": "constructor",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "_declaration",
+          "named": true
+        }
+      ]
+    }
   },
   {
     "type": "data",
@@ -253,11 +313,7 @@
       "required": true,
       "types": [
         {
-          "type": "abstract",
-          "named": true
-        },
-        {
-          "type": "data",
+          "type": "_declaration",
           "named": true
         },
         {
@@ -265,95 +321,11 @@
           "named": true
         },
         {
-          "type": "data_signature",
-          "named": true
-        },
-        {
           "type": "expr",
           "named": true
         },
         {
-          "type": "fields",
-          "named": true
-        },
-        {
-          "type": "function",
-          "named": true
-        },
-        {
-          "type": "generalize",
-          "named": true
-        },
-        {
-          "type": "import",
-          "named": true
-        },
-        {
-          "type": "infix",
-          "named": true
-        },
-        {
-          "type": "instance",
-          "named": true
-        },
-        {
-          "type": "macro",
-          "named": true
-        },
-        {
-          "type": "module",
-          "named": true
-        },
-        {
-          "type": "module_macro",
-          "named": true
-        },
-        {
-          "type": "mutual",
-          "named": true
-        },
-        {
-          "type": "open",
-          "named": true
-        },
-        {
-          "type": "pattern",
-          "named": true
-        },
-        {
-          "type": "postulate",
-          "named": true
-        },
-        {
-          "type": "pragma",
-          "named": true
-        },
-        {
-          "type": "primitive",
-          "named": true
-        },
-        {
-          "type": "private",
-          "named": true
-        },
-        {
-          "type": "record",
-          "named": true
-        },
-        {
-          "type": "record_signature",
-          "named": true
-        },
-        {
-          "type": "syntax",
-          "named": true
-        },
-        {
           "type": "typed_binding",
-          "named": true
-        },
-        {
-          "type": "unquote_decl",
           "named": true
         },
         {
@@ -500,6 +472,11 @@
     }
   },
   {
+    "type": "field_name",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "fields",
     "named": true,
     "fields": {},
@@ -600,7 +577,7 @@
     "named": true,
     "fields": {},
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": false,
       "types": [
         {
@@ -645,15 +622,32 @@
     }
   },
   {
+    "type": "id",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "import",
     "named": true,
     "fields": {},
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": true,
       "types": [
         {
+          "type": "atom",
+          "named": true
+        },
+        {
+          "type": "import_directive",
+          "named": true
+        },
+        {
           "type": "module_name",
+          "named": true
+        },
+        {
+          "type": "open",
           "named": true
         }
       ]
@@ -691,6 +685,10 @@
           "named": true
         },
         {
+          "type": "float",
+          "named": true
+        },
+        {
           "type": "integer",
           "named": true
         }
@@ -706,104 +704,11 @@
       "required": false,
       "types": [
         {
-          "type": "abstract",
-          "named": true
-        },
-        {
-          "type": "data",
-          "named": true
-        },
-        {
-          "type": "data_signature",
-          "named": true
-        },
-        {
-          "type": "fields",
-          "named": true
-        },
-        {
-          "type": "function",
-          "named": true
-        },
-        {
-          "type": "generalize",
-          "named": true
-        },
-        {
-          "type": "import",
-          "named": true
-        },
-        {
-          "type": "infix",
-          "named": true
-        },
-        {
-          "type": "instance",
-          "named": true
-        },
-        {
-          "type": "macro",
-          "named": true
-        },
-        {
-          "type": "module",
-          "named": true
-        },
-        {
-          "type": "module_macro",
-          "named": true
-        },
-        {
-          "type": "mutual",
-          "named": true
-        },
-        {
-          "type": "open",
-          "named": true
-        },
-        {
-          "type": "pattern",
-          "named": true
-        },
-        {
-          "type": "postulate",
-          "named": true
-        },
-        {
-          "type": "pragma",
-          "named": true
-        },
-        {
-          "type": "primitive",
-          "named": true
-        },
-        {
-          "type": "private",
-          "named": true
-        },
-        {
-          "type": "record",
-          "named": true
-        },
-        {
-          "type": "record_signature",
-          "named": true
-        },
-        {
-          "type": "syntax",
-          "named": true
-        },
-        {
-          "type": "unquote_decl",
+          "type": "_declaration",
           "named": true
         }
       ]
     }
-  },
-  {
-    "type": "integer",
-    "named": true,
-    "fields": {}
   },
   {
     "type": "lambda",
@@ -813,6 +718,10 @@
       "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "attributes",
+          "named": true
+        },
         {
           "type": "expr",
           "named": true
@@ -900,102 +809,14 @@
     "fields": {},
     "children": {
       "multiple": true,
-      "required": false,
+      "required": true,
       "types": [
         {
-          "type": "abstract",
-          "named": true
-        },
-        {
-          "type": "data",
-          "named": true
-        },
-        {
-          "type": "data_signature",
+          "type": "_declaration",
           "named": true
         },
         {
           "type": "expr",
-          "named": true
-        },
-        {
-          "type": "fields",
-          "named": true
-        },
-        {
-          "type": "function",
-          "named": true
-        },
-        {
-          "type": "generalize",
-          "named": true
-        },
-        {
-          "type": "import",
-          "named": true
-        },
-        {
-          "type": "infix",
-          "named": true
-        },
-        {
-          "type": "instance",
-          "named": true
-        },
-        {
-          "type": "macro",
-          "named": true
-        },
-        {
-          "type": "module",
-          "named": true
-        },
-        {
-          "type": "module_macro",
-          "named": true
-        },
-        {
-          "type": "mutual",
-          "named": true
-        },
-        {
-          "type": "open",
-          "named": true
-        },
-        {
-          "type": "pattern",
-          "named": true
-        },
-        {
-          "type": "postulate",
-          "named": true
-        },
-        {
-          "type": "pragma",
-          "named": true
-        },
-        {
-          "type": "primitive",
-          "named": true
-        },
-        {
-          "type": "private",
-          "named": true
-        },
-        {
-          "type": "record",
-          "named": true
-        },
-        {
-          "type": "record_signature",
-          "named": true
-        },
-        {
-          "type": "syntax",
-          "named": true
-        },
-        {
-          "type": "unquote_decl",
           "named": true
         }
       ]
@@ -1045,11 +866,6 @@
     }
   },
   {
-    "type": "literal",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "macro",
     "named": true,
     "fields": {},
@@ -1058,95 +874,7 @@
       "required": false,
       "types": [
         {
-          "type": "abstract",
-          "named": true
-        },
-        {
-          "type": "data",
-          "named": true
-        },
-        {
-          "type": "data_signature",
-          "named": true
-        },
-        {
-          "type": "fields",
-          "named": true
-        },
-        {
-          "type": "function",
-          "named": true
-        },
-        {
-          "type": "generalize",
-          "named": true
-        },
-        {
-          "type": "import",
-          "named": true
-        },
-        {
-          "type": "infix",
-          "named": true
-        },
-        {
-          "type": "instance",
-          "named": true
-        },
-        {
-          "type": "macro",
-          "named": true
-        },
-        {
-          "type": "module",
-          "named": true
-        },
-        {
-          "type": "module_macro",
-          "named": true
-        },
-        {
-          "type": "mutual",
-          "named": true
-        },
-        {
-          "type": "open",
-          "named": true
-        },
-        {
-          "type": "pattern",
-          "named": true
-        },
-        {
-          "type": "postulate",
-          "named": true
-        },
-        {
-          "type": "pragma",
-          "named": true
-        },
-        {
-          "type": "primitive",
-          "named": true
-        },
-        {
-          "type": "private",
-          "named": true
-        },
-        {
-          "type": "record",
-          "named": true
-        },
-        {
-          "type": "record_signature",
-          "named": true
-        },
-        {
-          "type": "syntax",
-          "named": true
-        },
-        {
-          "type": "unquote_decl",
+          "type": "_declaration",
           "named": true
         }
       ]
@@ -1161,51 +889,7 @@
       "required": true,
       "types": [
         {
-          "type": "abstract",
-          "named": true
-        },
-        {
-          "type": "data",
-          "named": true
-        },
-        {
-          "type": "data_signature",
-          "named": true
-        },
-        {
-          "type": "fields",
-          "named": true
-        },
-        {
-          "type": "function",
-          "named": true
-        },
-        {
-          "type": "generalize",
-          "named": true
-        },
-        {
-          "type": "import",
-          "named": true
-        },
-        {
-          "type": "infix",
-          "named": true
-        },
-        {
-          "type": "instance",
-          "named": true
-        },
-        {
-          "type": "macro",
-          "named": true
-        },
-        {
-          "type": "module",
-          "named": true
-        },
-        {
-          "type": "module_macro",
+          "type": "_declaration",
           "named": true
         },
         {
@@ -1213,51 +897,7 @@
           "named": true
         },
         {
-          "type": "mutual",
-          "named": true
-        },
-        {
-          "type": "open",
-          "named": true
-        },
-        {
-          "type": "pattern",
-          "named": true
-        },
-        {
-          "type": "postulate",
-          "named": true
-        },
-        {
-          "type": "pragma",
-          "named": true
-        },
-        {
-          "type": "primitive",
-          "named": true
-        },
-        {
-          "type": "private",
-          "named": true
-        },
-        {
-          "type": "record",
-          "named": true
-        },
-        {
-          "type": "record_signature",
-          "named": true
-        },
-        {
-          "type": "syntax",
-          "named": true
-        },
-        {
           "type": "typed_binding",
-          "named": true
-        },
-        {
-          "type": "unquote_decl",
           "named": true
         },
         {
@@ -1364,95 +1004,22 @@
       "required": false,
       "types": [
         {
-          "type": "abstract",
+          "type": "_declaration",
           "named": true
-        },
+        }
+      ]
+    }
+  },
+  {
+    "type": "opaque",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
         {
-          "type": "data",
-          "named": true
-        },
-        {
-          "type": "data_signature",
-          "named": true
-        },
-        {
-          "type": "fields",
-          "named": true
-        },
-        {
-          "type": "function",
-          "named": true
-        },
-        {
-          "type": "generalize",
-          "named": true
-        },
-        {
-          "type": "import",
-          "named": true
-        },
-        {
-          "type": "infix",
-          "named": true
-        },
-        {
-          "type": "instance",
-          "named": true
-        },
-        {
-          "type": "macro",
-          "named": true
-        },
-        {
-          "type": "module",
-          "named": true
-        },
-        {
-          "type": "module_macro",
-          "named": true
-        },
-        {
-          "type": "mutual",
-          "named": true
-        },
-        {
-          "type": "open",
-          "named": true
-        },
-        {
-          "type": "pattern",
-          "named": true
-        },
-        {
-          "type": "postulate",
-          "named": true
-        },
-        {
-          "type": "pragma",
-          "named": true
-        },
-        {
-          "type": "primitive",
-          "named": true
-        },
-        {
-          "type": "private",
-          "named": true
-        },
-        {
-          "type": "record",
-          "named": true
-        },
-        {
-          "type": "record_signature",
-          "named": true
-        },
-        {
-          "type": "syntax",
-          "named": true
-        },
-        {
-          "type": "unquote_decl",
+          "type": "_declaration",
           "named": true
         }
       ]
@@ -1464,14 +1031,10 @@
     "fields": {},
     "children": {
       "multiple": true,
-      "required": true,
+      "required": false,
       "types": [
         {
           "type": "atom",
-          "named": true
-        },
-        {
-          "type": "import",
           "named": true
         },
         {
@@ -1521,95 +1084,7 @@
       "required": false,
       "types": [
         {
-          "type": "abstract",
-          "named": true
-        },
-        {
-          "type": "data",
-          "named": true
-        },
-        {
-          "type": "data_signature",
-          "named": true
-        },
-        {
-          "type": "fields",
-          "named": true
-        },
-        {
-          "type": "function",
-          "named": true
-        },
-        {
-          "type": "generalize",
-          "named": true
-        },
-        {
-          "type": "import",
-          "named": true
-        },
-        {
-          "type": "infix",
-          "named": true
-        },
-        {
-          "type": "instance",
-          "named": true
-        },
-        {
-          "type": "macro",
-          "named": true
-        },
-        {
-          "type": "module",
-          "named": true
-        },
-        {
-          "type": "module_macro",
-          "named": true
-        },
-        {
-          "type": "mutual",
-          "named": true
-        },
-        {
-          "type": "open",
-          "named": true
-        },
-        {
-          "type": "pattern",
-          "named": true
-        },
-        {
-          "type": "postulate",
-          "named": true
-        },
-        {
-          "type": "pragma",
-          "named": true
-        },
-        {
-          "type": "primitive",
-          "named": true
-        },
-        {
-          "type": "private",
-          "named": true
-        },
-        {
-          "type": "record",
-          "named": true
-        },
-        {
-          "type": "record_signature",
-          "named": true
-        },
-        {
-          "type": "syntax",
-          "named": true
-        },
-        {
-          "type": "unquote_decl",
+          "type": "_declaration",
           "named": true
         }
       ]
@@ -1633,6 +1108,16 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "string",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -1659,99 +1144,16 @@
       "required": false,
       "types": [
         {
-          "type": "abstract",
-          "named": true
-        },
-        {
-          "type": "data",
-          "named": true
-        },
-        {
-          "type": "data_signature",
-          "named": true
-        },
-        {
-          "type": "fields",
-          "named": true
-        },
-        {
-          "type": "function",
-          "named": true
-        },
-        {
-          "type": "generalize",
-          "named": true
-        },
-        {
-          "type": "import",
-          "named": true
-        },
-        {
-          "type": "infix",
-          "named": true
-        },
-        {
-          "type": "instance",
-          "named": true
-        },
-        {
-          "type": "macro",
-          "named": true
-        },
-        {
-          "type": "module",
-          "named": true
-        },
-        {
-          "type": "module_macro",
-          "named": true
-        },
-        {
-          "type": "mutual",
-          "named": true
-        },
-        {
-          "type": "open",
-          "named": true
-        },
-        {
-          "type": "pattern",
-          "named": true
-        },
-        {
-          "type": "postulate",
-          "named": true
-        },
-        {
-          "type": "pragma",
-          "named": true
-        },
-        {
-          "type": "primitive",
-          "named": true
-        },
-        {
-          "type": "private",
-          "named": true
-        },
-        {
-          "type": "record",
-          "named": true
-        },
-        {
-          "type": "record_signature",
-          "named": true
-        },
-        {
-          "type": "syntax",
-          "named": true
-        },
-        {
-          "type": "unquote_decl",
+          "type": "_declaration",
           "named": true
         }
       ]
     }
+  },
+  {
+    "type": "qid",
+    "named": true,
+    "fields": {}
   },
   {
     "type": "record",
@@ -1801,6 +1203,10 @@
           "named": true
         },
         {
+          "type": "_literal",
+          "named": true
+        },
+        {
           "type": "atom",
           "named": true
         },
@@ -1830,10 +1236,6 @@
         },
         {
           "type": "let",
-          "named": true
-        },
-        {
-          "type": "literal",
           "named": true
         },
         {
@@ -1890,83 +1292,7 @@
       "required": false,
       "types": [
         {
-          "type": "abstract",
-          "named": true
-        },
-        {
-          "type": "data",
-          "named": true
-        },
-        {
-          "type": "data_signature",
-          "named": true
-        },
-        {
-          "type": "fields",
-          "named": true
-        },
-        {
-          "type": "function",
-          "named": true
-        },
-        {
-          "type": "generalize",
-          "named": true
-        },
-        {
-          "type": "import",
-          "named": true
-        },
-        {
-          "type": "infix",
-          "named": true
-        },
-        {
-          "type": "instance",
-          "named": true
-        },
-        {
-          "type": "macro",
-          "named": true
-        },
-        {
-          "type": "module",
-          "named": true
-        },
-        {
-          "type": "module_macro",
-          "named": true
-        },
-        {
-          "type": "mutual",
-          "named": true
-        },
-        {
-          "type": "open",
-          "named": true
-        },
-        {
-          "type": "pattern",
-          "named": true
-        },
-        {
-          "type": "postulate",
-          "named": true
-        },
-        {
-          "type": "pragma",
-          "named": true
-        },
-        {
-          "type": "primitive",
-          "named": true
-        },
-        {
-          "type": "private",
-          "named": true
-        },
-        {
-          "type": "record",
+          "type": "_declaration",
           "named": true
         },
         {
@@ -1986,15 +1312,7 @@
           "named": true
         },
         {
-          "type": "record_signature",
-          "named": true
-        },
-        {
-          "type": "syntax",
-          "named": true
-        },
-        {
-          "type": "unquote_decl",
+          "type": "record_pattern_matching",
           "named": true
         }
       ]
@@ -2027,6 +1345,10 @@
           "named": true
         },
         {
+          "type": "_literal",
+          "named": true
+        },
+        {
           "type": "atom",
           "named": true
         },
@@ -2055,10 +1377,6 @@
           "named": true
         },
         {
-          "type": "literal",
-          "named": true
-        },
-        {
           "type": "qid",
           "named": true
         },
@@ -2068,6 +1386,11 @@
         }
       ]
     }
+  },
+  {
+    "type": "record_pattern_matching",
+    "named": true,
+    "fields": {}
   },
   {
     "type": "record_signature",
@@ -2178,6 +1501,10 @@
           "named": true
         },
         {
+          "type": "id",
+          "named": true
+        },
+        {
           "type": "signature",
           "named": true
         }
@@ -2194,95 +1521,7 @@
       "required": false,
       "types": [
         {
-          "type": "abstract",
-          "named": true
-        },
-        {
-          "type": "data",
-          "named": true
-        },
-        {
-          "type": "data_signature",
-          "named": true
-        },
-        {
-          "type": "fields",
-          "named": true
-        },
-        {
-          "type": "function",
-          "named": true
-        },
-        {
-          "type": "generalize",
-          "named": true
-        },
-        {
-          "type": "import",
-          "named": true
-        },
-        {
-          "type": "infix",
-          "named": true
-        },
-        {
-          "type": "instance",
-          "named": true
-        },
-        {
-          "type": "macro",
-          "named": true
-        },
-        {
-          "type": "module",
-          "named": true
-        },
-        {
-          "type": "module_macro",
-          "named": true
-        },
-        {
-          "type": "mutual",
-          "named": true
-        },
-        {
-          "type": "open",
-          "named": true
-        },
-        {
-          "type": "pattern",
-          "named": true
-        },
-        {
-          "type": "postulate",
-          "named": true
-        },
-        {
-          "type": "pragma",
-          "named": true
-        },
-        {
-          "type": "primitive",
-          "named": true
-        },
-        {
-          "type": "private",
-          "named": true
-        },
-        {
-          "type": "record",
-          "named": true
-        },
-        {
-          "type": "record_signature",
-          "named": true
-        },
-        {
-          "type": "syntax",
-          "named": true
-        },
-        {
-          "type": "unquote_decl",
+          "type": "_declaration",
           "named": true
         }
       ]
@@ -2332,7 +1571,7 @@
     }
   },
   {
-    "type": "syntax",
+    "type": "syntax_",
     "named": true,
     "fields": {},
     "children": {
@@ -2371,6 +1610,10 @@
           "named": true
         },
         {
+          "type": "id",
+          "named": true
+        },
+        {
           "type": "signature",
           "named": true
         }
@@ -2386,7 +1629,7 @@
       "required": false,
       "types": [
         {
-          "type": "abstract",
+          "type": "_declaration",
           "named": true
         },
         {
@@ -2398,14 +1641,6 @@
           "named": true
         },
         {
-          "type": "data",
-          "named": true
-        },
-        {
-          "type": "data_signature",
-          "named": true
-        },
-        {
           "type": "do",
           "named": true
         },
@@ -2414,31 +1649,7 @@
           "named": true
         },
         {
-          "type": "fields",
-          "named": true
-        },
-        {
           "type": "forall",
-          "named": true
-        },
-        {
-          "type": "function",
-          "named": true
-        },
-        {
-          "type": "generalize",
-          "named": true
-        },
-        {
-          "type": "import",
-          "named": true
-        },
-        {
-          "type": "infix",
-          "named": true
-        },
-        {
-          "type": "instance",
           "named": true
         },
         {
@@ -2450,63 +1661,22 @@
           "named": true
         },
         {
-          "type": "macro",
-          "named": true
-        },
-        {
-          "type": "module",
-          "named": true
-        },
-        {
-          "type": "module_macro",
-          "named": true
-        },
-        {
-          "type": "mutual",
-          "named": true
-        },
-        {
-          "type": "open",
-          "named": true
-        },
-        {
-          "type": "pattern",
-          "named": true
-        },
-        {
-          "type": "postulate",
-          "named": true
-        },
-        {
-          "type": "pragma",
-          "named": true
-        },
-        {
-          "type": "primitive",
-          "named": true
-        },
-        {
-          "type": "private",
-          "named": true
-        },
-        {
           "type": "qid",
           "named": true
-        },
+        }
+      ]
+    }
+  },
+  {
+    "type": "unfolding",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
         {
-          "type": "record",
-          "named": true
-        },
-        {
-          "type": "record_signature",
-          "named": true
-        },
-        {
-          "type": "syntax",
-          "named": true
-        },
-        {
-          "type": "unquote_decl",
+          "type": "qid",
           "named": true
         }
       ]
@@ -2583,99 +1753,11 @@
       "required": false,
       "types": [
         {
-          "type": "abstract",
+          "type": "_declaration",
           "named": true
         },
         {
           "type": "bid",
-          "named": true
-        },
-        {
-          "type": "data",
-          "named": true
-        },
-        {
-          "type": "data_signature",
-          "named": true
-        },
-        {
-          "type": "fields",
-          "named": true
-        },
-        {
-          "type": "function",
-          "named": true
-        },
-        {
-          "type": "generalize",
-          "named": true
-        },
-        {
-          "type": "import",
-          "named": true
-        },
-        {
-          "type": "infix",
-          "named": true
-        },
-        {
-          "type": "instance",
-          "named": true
-        },
-        {
-          "type": "macro",
-          "named": true
-        },
-        {
-          "type": "module",
-          "named": true
-        },
-        {
-          "type": "module_macro",
-          "named": true
-        },
-        {
-          "type": "mutual",
-          "named": true
-        },
-        {
-          "type": "open",
-          "named": true
-        },
-        {
-          "type": "pattern",
-          "named": true
-        },
-        {
-          "type": "postulate",
-          "named": true
-        },
-        {
-          "type": "pragma",
-          "named": true
-        },
-        {
-          "type": "primitive",
-          "named": true
-        },
-        {
-          "type": "private",
-          "named": true
-        },
-        {
-          "type": "record",
-          "named": true
-        },
-        {
-          "type": "record_signature",
-          "named": true
-        },
-        {
-          "type": "syntax",
-          "named": true
-        },
-        {
-          "type": "unquote_decl",
           "named": true
         }
       ]
@@ -2717,10 +1799,6 @@
     "named": false
   },
   {
-    "type": "-",
-    "named": false
-  },
-  {
     "type": "->",
     "named": false
   },
@@ -2753,6 +1831,10 @@
     "named": false
   },
   {
+    "type": "BUILTIN",
+    "named": false
+  },
+  {
     "type": "CATCHALL",
     "named": false
   },
@@ -2761,7 +1843,91 @@
     "named": false
   },
   {
+    "type": "DISPLAY",
+    "named": false
+  },
+  {
+    "type": "ETA",
+    "named": false
+  },
+  {
+    "type": "ETA_EQUALITY",
+    "named": false
+  },
+  {
     "type": "FOREIGN",
+    "named": false
+  },
+  {
+    "type": "IMPOSSIBLE",
+    "named": false
+  },
+  {
+    "type": "INCOHERENT",
+    "named": false
+  },
+  {
+    "type": "INJECTIVE",
+    "named": false
+  },
+  {
+    "type": "INJECTIVE_FOR_INFERENCE",
+    "named": false
+  },
+  {
+    "type": "INLINE",
+    "named": false
+  },
+  {
+    "type": "MEASURE",
+    "named": false
+  },
+  {
+    "type": "NOINLINE",
+    "named": false
+  },
+  {
+    "type": "NON_COVERING",
+    "named": false
+  },
+  {
+    "type": "NON_TERMINATING",
+    "named": false
+  },
+  {
+    "type": "NOT_PROJECTION_LIKE",
+    "named": false
+  },
+  {
+    "type": "NO_POSITIVITY_CHECK",
+    "named": false
+  },
+  {
+    "type": "NO_TERMINATION_CHECK",
+    "named": false
+  },
+  {
+    "type": "NO_UNIVERSE_CHECK",
+    "named": false
+  },
+  {
+    "type": "OPTIONS",
+    "named": false
+  },
+  {
+    "type": "OVERLAPPABLE",
+    "named": false
+  },
+  {
+    "type": "OVERLAPPING",
+    "named": false
+  },
+  {
+    "type": "OVERLAPS",
+    "named": false
+  },
+  {
+    "type": "POLARITY",
     "named": false
   },
   {
@@ -2773,7 +1939,27 @@
     "named": true
   },
   {
+    "type": "REWRITE",
+    "named": false
+  },
+  {
+    "type": "STATIC",
+    "named": false
+  },
+  {
     "type": "Set",
+    "named": false
+  },
+  {
+    "type": "TERMINATING",
+    "named": false
+  },
+  {
+    "type": "WARNING_ON_IMPORT",
+    "named": false
+  },
+  {
+    "type": "WARNING_ON_USAGE",
     "named": false
   },
   {
@@ -2789,8 +1975,8 @@
     "named": false
   },
   {
-    "type": "bid",
-    "named": false
+    "type": "char",
+    "named": true
   },
   {
     "type": "coinductive",
@@ -2810,10 +1996,6 @@
     "named": false
   },
   {
-    "type": "data_name",
-    "named": false
-  },
-  {
     "type": "do",
     "named": false
   },
@@ -2826,7 +2008,7 @@
     "named": false
   },
   {
-    "type": "field_name",
+    "type": "float",
     "named": true
   },
   {
@@ -2836,10 +2018,6 @@
   {
     "type": "hiding",
     "named": false
-  },
-  {
-    "type": "id",
-    "named": true
   },
   {
     "type": "import",
@@ -2870,6 +2048,10 @@
     "named": false
   },
   {
+    "type": "integer",
+    "named": true
+  },
+  {
     "type": "interleaved",
     "named": false
   },
@@ -2891,6 +2073,10 @@
   },
   {
     "type": "no-eta-equality",
+    "named": false
+  },
+  {
+    "type": "opaque",
     "named": false
   },
   {
@@ -2922,15 +2108,7 @@
     "named": false
   },
   {
-    "type": "qid",
-    "named": true
-  },
-  {
     "type": "quote",
-    "named": false
-  },
-  {
-    "type": "quoteContext",
     "named": false
   },
   {
@@ -2950,6 +2128,10 @@
     "named": false
   },
   {
+    "type": "string",
+    "named": true
+  },
+  {
     "type": "syntax",
     "named": false
   },
@@ -2959,6 +2141,10 @@
   },
   {
     "type": "to",
+    "named": false
+  },
+  {
+    "type": "unfolding",
     "named": false
   },
   {

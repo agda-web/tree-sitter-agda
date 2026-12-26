@@ -8,18 +8,54 @@ const IDIOM = [['(|', '|)'], ['⦇', '⦈']];
 const PAREN = [['(', ')']];
 
 // numbers and literals
-const integer = /\-?(0x[0-9a-fA-F]+|[0-9]+)/;
+const integer = /-?([0-9]+(_[0-9]+)*|0x[0-9A-Fa-f]+(_[0-9A-Fa-f]+)*|0b[01]+(_[01]+)*)/;
+const float = /-?[0-9]+(\.[0-9]+)?([eE][-+]?[0-9]+)?/;
+
+const { char, string } = (() => {
+  const text = /[^"\\]*/;
+  const stringGap = /\\(&|[ \f\v\n\t\r]+\\)/;
+  const controlChars =
+    /\\([abfnrtv\\'"]|\^[@-_]|NUL|SOH|STX|ETX|EOT|ENQ|ACK|BEL|BS|HT|LF|VT|FF|CR|SO|SI|DLE|DC[1-4]|NAK|SYN|ETB|CAN|EM|SUB|ESC|FS|GS|RS|US|SP|DEL)/;
+
+  const dec = /\\[0-9]{1,7}/;
+  const oct = /\\o[0-7]{1,7}/;
+  const hex = /\\x[0-9A-Fa-f]{1,6}/;
+
+  return {
+    char: token(seq(
+      "'",
+      repeat(stringGap),
+      choice(/[^'\\]/, controlChars, dec, oct, hex),
+      repeat(stringGap),
+      "'",
+    )),
+    string: token(seq(
+      '"',
+      text,
+      repeat(choice(
+        seq(choice(stringGap, controlChars), text),
+        seq(dec, optional(seq(/[^"\\0-9]/, text))),
+        seq(oct, optional(seq(/[^"\\0-7]/, text))),
+        seq(hex, optional(seq(/[^"\\0-9A-Fa-f]/, text))))),
+      '"',
+    )),
+  };
+})();
 
 module.exports = grammar({
   name: 'agda',
 
-  word: $ => $.id,
+  word: $ => $._id,
 
   extras: $ => [
     $.comment,
-    // $.pragma,
-    /\s|\\n/,
+    /[ \n\f\v\r]/,
   ],
+
+  reserved: {
+    global: () => [],
+    pragma: () => ['{-#', '#-}'],
+  },
 
   externals: $ => [
     $._dummy,
@@ -33,6 +69,11 @@ module.exports = grammar({
     'in',
     'where',
     'module',
+  ],
+
+  supertypes: $ => [
+    $._declaration,
+    $._literal,
   ],
 
   rules: {
@@ -56,16 +97,54 @@ module.exports = grammar({
     _ELLIPSIS: _ => choice('...', '…'),
 
     // //////////////////////////////////////////////////////////////////////
+    // Names
+    // //////////////////////////////////////////////////////////////////////
+
+    // identifier: http://wiki.portal.chalmers.se/agda/pmwiki.php?n=ReferenceManual.Names
+    _id: _ => /([^\s\\.\"\(\)\{\}@\'\\_]|\\[^\sa-zA-Z]|_[^\s;\.\"\(\)\{\}@])[^\s;\.\"\(\)\{\}@]*/,
+    id: $ => $._id,
+
+    // SpaceIds
+    _ids: $ => repeat1($.id),
+
+    // MaybeDottedId, ArgIds, ModalArgIds: see "Declaration: Field"
+
+    // Attribute
+    attribute: $ => seq('@', choice('rewrite', $._expr_or_attr)),
+    // Attributes1, Attributes = repeat(...)
+    attributes: $ => repeat1($.attribute),
+
+    // QId / ModuleName
+    // qualified identifier: http://wiki.portal.chalmers.se/agda/pmwiki.php?n=ReferenceManual.Names
+    _qid: $ => prec.left(
+      choice(
+        // eslint-disable-next-line max-len
+        alias(/(([^\s;\.\"\(\)\{\}@\'\\_]|\\[^\sa-zA-Z]|_[^\s;\.\"\(\)\{\}@])[^\s;\.\"\(\)\{\}@]*\.)*([^\s;\.\"\(\)\{\}@\'\\_]|\\[^\sa-zA-Z]|_[^\s;\.\"\(\)\{\}@])[^\s;\.\"\(\)\{\}@]*/, $.qid),
+        alias($.id, $.qid),
+      ),
+    ),
+
+    // BId
+    bid: $ => alias(choice('_', $.id), 'bid'),
+    _space_bids: $ => repeat1($.bid),
+
+    // CommaBIds / CommaBIdAndAbsurds
+    _binding_ids_and_absurds: $ => prec(-1, choice(
+      $._application,
+      seq($._qid, '=', $._qid),
+      seq($._qid, '=', '_'),
+      seq('_', '=', $._qid),
+      seq('_', '=', '_'),
+    )),
+
+    // //////////////////////////////////////////////////////////////////////
     // Top-level Declarations
     // //////////////////////////////////////////////////////////////////////
 
     // Declarations0
     // indented, 0 or more declarations
     _declarations: $ => layout($, $._declarations1),
-    _declarations0: $ => choice(
-      seq($._vopen, $._vclose),
-      $._declarations,
-    ),
+    _declarations0: $ => layout($, optional($._declarations1)),
     _declarations1: $ => seq(
       $._declaration,
       optional(choice(
@@ -91,14 +170,17 @@ module.exports = grammar({
       $.macro,
       $.postulate,
       $.primitive,
-      $.open,
       $.import,
+      $.open,
       $.module_macro,
       $.module,
       $.pragma,
-      $.syntax,
+      $.syntax_,
       $.pattern,
       $.unquote_decl,
+      $.constructor,
+      $.opaque,
+      $.unfolding,
     ),
 
     // //////////////////////////////////////////////////////////////////////
@@ -111,31 +193,24 @@ module.exports = grammar({
       optional($._arg_type_signatures_or_empty),
     ),
 
-    // ArgTypeSignaturesOrEmpty
-    _arg_type_signatures_or_empty: $ => layout(
-      $,
-      // ArgTypeSignatures0
-      optional($._arg_type_signatures1)),
+    // MaybeDottedId
+    _maybe_dotted_id: $ => maybeDotted(alias($.id, $.field_name)),
+    _maybe_dotted_ids: $ => repeat1($._maybe_dotted_id),
 
-    // ArgTypeSignatures
-    _arg_type_signatures: $ => layout($, $._arg_type_signatures1),
-    // ArgTypeSignatures1
-    _arg_type_signatures1: $ => sepR($._semi, $.signature),
-    // ArgTypeSigs
-    _arg_type_sigs: $ => choice(
-      seq(
-        optional('overlap'),
-        $._modal_arg_ids,
-        ':',
-        $.expr,
-      ),
-      seq(
-        'instance',
-        $._arg_type_signatures,
-      ),
+    // ArgIds
+    _arg_ids: $ => repeat1($._arg_id),
+    _arg_id: $ => choice(
+      $._maybe_dotted_id,
+
+      brace($._maybe_dotted_ids),
+      brace_double($._maybe_dotted_ids),
+
+      seq('.', brace($._ids)),
+      seq('.', brace_double($._ids)),
+
+      seq('..', brace($._ids)),
+      seq('..', brace_double($._ids)),
     ),
-
-    signature: $ => $._arg_type_sigs,
 
     // ModalArgIds
     _modal_arg_ids: $ => seq(repeat($.attribute), $._arg_ids),
@@ -167,25 +242,26 @@ module.exports = grammar({
 
     // LHS
     lhs_decl: $ => seq(
-      alias($._unnamed_with_exprs, $.function_name),
-      optional($.rewrite_equations),
-      optional($.with_expressions),
+      alias($._expr1, $.function_name),
+      optional($._whs),
     ),
     lhs_defn: $ => prec(1, seq(
-      $._unnamed_with_exprs,
-      optional($.rewrite_equations),
-      optional($.with_expressions),
+      $._expr1,
+      optional($._whs),
     )),
 
     // RHS
     rhs_decl: $ => seq(':', $.expr),
     rhs_defn: $ => seq('=', $.expr),
 
-    // WHS/WithExpressions
-    with_expressions: $ => seq('with', $._with_begin, alias($._with_exprs, $.expr)),
+    // WHS
+    _whs: $ => repeat1(choice(
+      $.rewrite_equations,
+      $.with_expressions,
+    )),
 
-    // WHS/UnnamedWithExprs
-    rewrite_equations: $ => seq('rewrite', $._unnamed_with_exprs),
+    with_expressions: $ => seq('with', $._with_begin, alias($._with_exprs, $.expr)),
+    rewrite_equations: $ => seq(choice('rewrite', 'using'), $._expr1),
 
     // WhereClause
     where: $ => seq(
@@ -201,11 +277,11 @@ module.exports = grammar({
     // Declaration: Data
     // //////////////////////////////////////////////////////////////////////
 
-    data_name: $ => alias($.id, 'data_name'),
+    _data_name: $ => alias($.id, $.data_name),
 
     data: $ => seq(
       'data',
-      $.data_name,
+      $._data_name,
       optional($._typed_untyped_bindings),
       optional(seq(':', $.expr)),
       'where',
@@ -219,7 +295,7 @@ module.exports = grammar({
     // DataSig
     data_signature: $ => seq(
       'data',
-      $.data_name,
+      $._data_name,
       optional($._typed_untyped_bindings),
       ':',
       $.expr,
@@ -240,14 +316,19 @@ module.exports = grammar({
     ),
 
     // RecordDeclarations
-    record_declarations_block: $ =>
+    record_declarations_block: $ => layout($,
       choice(
-        seq($._vopen, $._vclose),
-        layout($,
-          // FIXME: do not want to deal with conflicts
-          sepR($._semi, choice($._record_directive, $._declaration)),
-        ),
+        optional($._record_directives),
+        seq(optional($._record_directives), $._semi, $._declarations1),
+        $._declarations1,
       ),
+    ),
+
+    // RecordDirectives
+    _record_directives: $ => seq(
+      optional(seq(optional($._record_directives), $._semi)),
+      $._record_directive,
+    ),
 
     // RecordDirective
     _record_directive: $ => choice(
@@ -255,8 +336,9 @@ module.exports = grammar({
       $.record_constructor_instance,
       $.record_induction,
       $.record_eta,
-      // XXX: missing pattern matching
+      $.record_pattern_matching,
     ),
+
     // RecordConstructorName/RecordConstructorName
     record_constructor: $ => seq('constructor', $.id),
 
@@ -266,23 +348,22 @@ module.exports = grammar({
       layout($, $.record_constructor),
     ),
 
-    // RecordInduction
-    record_induction: _ => choice(
-      'inductive',
-      'coinductive',
-    ),
-
     // RecordEta
     record_eta: _ => choice(
       'eta-equality',
       'no-eta-equality',
     ),
 
+    // RecordPatternMatching
+    record_pattern_matching: _ => 'pattern',
+    // RecordInduction
+    record_induction: _ => choice('inductive', 'coinductive'),
 
     // //////////////////////////////////////////////////////////////////////
     // Declaration: Record Signature
     // //////////////////////////////////////////////////////////////////////
 
+    // RecordSig
     record_signature: $ => seq(
       'record',
       alias($._expr3_no_curly, $.record_name),
@@ -297,7 +378,8 @@ module.exports = grammar({
 
     infix: $ => seq(
       choice('infix', 'infixl', 'infixr'),
-      $.integer,
+      // prioritize an integer for nicer node name
+      choice($.integer, $.float),
       repeat1($.bid),
     ),
 
@@ -307,14 +389,16 @@ module.exports = grammar({
 
     generalize: $ => seq(
       'variable',
-      layout($, optional(alias($._generalize_inner, $.signature))),
+      layout($, optional($._generalize_block)),
     ),
 
-    _generalize_inner: $ => choice(
-      seq(optional($._generalize_inner), $._semi, $._modal_arg_type_sigs),
-      $._modal_arg_type_sigs,
-    ),
+    _generalize_block: $ => seq(
+      repeat(seq($._generalize_signature, $._semi)),
+      $._generalize_signature),
 
+    // shares the block with "Declaration: Field"
+    _generalize_signature: $ => alias($._modal_arg_type_sigs, $.signature),
+    // ModalArgTypeSigs
     _modal_arg_type_sigs: $ => seq($._modal_arg_ids, ':', $.expr),
 
     // //////////////////////////////////////////////////////////////////////
@@ -387,18 +471,33 @@ module.exports = grammar({
       optional(sepR($._semi, $._arg_type_sigs))),
 
     // //////////////////////////////////////////////////////////////////////
+    // Declaration: Import
+    // //////////////////////////////////////////////////////////////////////
+
+    import: $ => seq(
+      optional(alias('open', $.open)),
+      'import',
+      $.module_name,
+      optional($._application3),
+      optional($._import_directives),
+    ),
+
+    // //////////////////////////////////////////////////////////////////////
     // Declaration: Open
     // //////////////////////////////////////////////////////////////////////
 
-
-    open: $ => seq(
-      'open',
-      choice($.import, $.module_name),
-      optional($._atoms),
-      optional($._import_directives),
-    ),
-    import: $ => seq('import', $.module_name),
-
+    open: $ => seq('open', $.module_name, choice(
+      seq(
+        // OpenArgs
+        optional($._application3),
+        optional($._import_directives),
+      ),
+      seq(
+        // OpenArgs (i.e. Expr3Curly) conflicts with "{{ ... }}"
+        prec(1, brace_double($._ELLIPSIS)),
+        optional($._import_directives),
+      ),
+    )),
 
     // ModuleName
     module_name: $ => $._qid,
@@ -440,7 +539,7 @@ module.exports = grammar({
     module_macro: $ => seq(
       choice(
         seq('module', alias($._qid, $.module_name)),
-        seq('open', 'module', alias($._qid, $.module_name)),
+        seq('open', 'module', alias($.id, $.module_name)),
       ),
       optional($._typed_untyped_bindings),
       '=',
@@ -453,7 +552,8 @@ module.exports = grammar({
       $.module_name,
       choice(
         prec(1, brace_double($._ELLIPSIS)),
-        optional($._atoms),
+        // OpenArgs
+        optional($._application3),
       ),
     ),
 
@@ -474,12 +574,8 @@ module.exports = grammar({
     // Declaration: Pragma
     // //////////////////////////////////////////////////////////////////////
 
-    _pragma_part: _ => token(choice(
-      seq('"', /(?:\\[\s\S]|[^\\"])*/, '"'),
-      /[^ \t\n\f\v\r"]+/,
-    )),
-
-    _fpragma_part: _ => token(/[^ \t\n\f\v\r]+/),
+    _pragma_part:  $ => choice(reserved('pragma', $._id), /[^ \t\n\f\v\r"]+/),
+    _fpragma_part: $ => choice(reserved('pragma', $._id), /[^ \t\n\f\v\r]+/),
 
     _fpragma: $ => repeat1(choice(
       $._fpragma_part,
@@ -490,8 +586,55 @@ module.exports = grammar({
     pragma: $ => seq(
       alias($._pragma_open, '{-#'),
       choice(
-        repeat1($._pragma_part),
-        seq('COMPILE', repeat1($._fpragma_part)),
+        // accepts PragmaStrings
+        seq(
+          choice('OPTIONS', 'IMPOSSIBLE'),
+          repeat($._pragma_part)),
+
+        // accepts (string/REWRITE), PragmaQName
+        seq('BUILTIN',
+          choice('REWRITE', $._pragma_part),
+          repeat($._pragma_part)),
+
+        // accepts PragmaQNames
+        seq('REWRITE', repeat($._pragma_part)),
+
+        // accepts PragmaQName
+        seq(
+          choice('STATIC', 'INLINE', 'NOINLINE', 'NOT_PROJECTION_LIKE',
+            'INJECTIVE', 'INJECTIVE_FOR_INFERENCE', 'ETA'),
+          $._pragma_part),
+
+        // accepts string, PragmaStrings
+        seq('DISPLAY', repeat1($._pragma_part)),
+
+        // accepts PragmaQNames1
+        seq(
+          choice('OVERLAPPABLE', 'OVERLAPPING', 'OVERLAPS', 'INCOHERENT'),
+          repeat1($._pragma_part)),
+
+        // accepts PragmaName
+        seq('MEASURE', $._pragma_part),
+
+        // accepts nothing else
+        'ETA_EQUALITY',
+        'NO_TERMINATION_CHECK',
+        'NON_TERMINATING',
+        'TERMINATING',
+        'NON_COVERING',
+        'CATCHALL',
+        'NO_POSITIVITY_CHECK',
+        'NO_UNIVERSE_CHECK',
+
+        // PragmaName, Polarities
+        seq('POLARITY', $._pragma_part, repeat($._pragma_part)),
+
+        // PragmaQName, literal
+        seq('WARNING_ON_USAGE', $._pragma_part, $.string),
+        seq('WARNING_ON_IMPORT', $.string),
+
+        // foreign pragmas
+        seq('COMPILE', $._fpragma_part, $._fpragma_part, repeat1($._fpragma_part)),
         seq('FOREIGN',
           field('backend', $._fpragma_part),
           field('code', $._fpragma),
@@ -508,11 +651,14 @@ module.exports = grammar({
     // Declaration: Syntax
     // //////////////////////////////////////////////////////////////////////
 
-    syntax: $ => seq(
+    // FIXME: cannot name this node "syntax" due to a bug
+    // https://github.com/tree-sitter/tree-sitter/issues/6263
+    syntax_: $ => seq(
       'syntax',
       $.id,
       $.hole_names,
       '=',
+      // SimpleIds
       repeat1($.id),
     ),
 
@@ -546,10 +692,13 @@ module.exports = grammar({
     pattern: $ => seq(
       'pattern',
       $.id,
-      optional($._lambda_bindings), // PatternSynArgs
+      optional($._domain_free_bindings), // PatternSynArgs
       '=',
       $.expr,
     ),
+
+    // TODO: repeat1(DomainFreeBindingAbsurd)
+    _domain_free_bindings: $ => $._lambda_bindings,
 
     // //////////////////////////////////////////////////////////////////////
     // Declaration: Unquoting declarations
@@ -563,61 +712,24 @@ module.exports = grammar({
     ),
 
     // //////////////////////////////////////////////////////////////////////
-    // Names
+    // Declaration: Constructor
     // //////////////////////////////////////////////////////////////////////
 
-    // identifier: http://wiki.portal.chalmers.se/agda/pmwiki.php?n=ReferenceManual.Names
-    id: _ => /([^\s\\.\"\(\)\{\}@\'\\_]|\\[^\sa-zA-Z]|_[^\s;\.\"\(\)\{\}@])[^\s;\.\"\(\)\{\}@]*/,
+    constructor: $ => seq('data', '_', 'where', $._declarations0),
 
-    // qualified identifier: http://wiki.portal.chalmers.se/agda/pmwiki.php?n=ReferenceManual.Names
-    _qid: $ => prec.left(
-      choice(
-        // eslint-disable-next-line max-len
-        alias(/(([^\s;\.\"\(\)\{\}@\'\\_]|\\[^\sa-zA-Z]|_[^\s;\.\"\(\)\{\}@])[^\s;\.\"\(\)\{\}@]*\.)*([^\s;\.\"\(\)\{\}@\'\\_]|\\[^\sa-zA-Z]|_[^\s;\.\"\(\)\{\}@])[^\s;\.\"\(\)\{\}@]*/, $.qid),
-        alias($.id, $.qid),
-      ),
-    ),
+    // //////////////////////////////////////////////////////////////////////
+    // Declaration: Opaque
+    // //////////////////////////////////////////////////////////////////////
 
-    // BId
-    bid: $ => alias(choice('_', $.id), 'bid'),
+    // Opaque
+    opaque: $ => seq('opaque', $._declarations0),
 
-    // SpaceIds
-    _ids: $ => repeat1($.id),
+    // //////////////////////////////////////////////////////////////////////
+    // Declaration: Unfolding
+    // //////////////////////////////////////////////////////////////////////
 
-    _field_name: $ => alias($.id, $.field_name),
-    _field_names: $ => repeat1($._field_name),
-
-    // MaybeDottedId
-    _maybe_dotted_id: $ => maybeDotted($._field_name),
-    _maybe_dotted_ids: $ => repeat1($._maybe_dotted_id),
-
-    // ArgIds
-    _arg_ids: $ => repeat1($._arg_id),
-    _arg_id: $ => choice(
-      $._maybe_dotted_id,
-
-      brace($._maybe_dotted_ids),
-      brace_double($._maybe_dotted_ids),
-
-      seq('.', brace($._field_names)),
-      seq('.', brace_double($._field_names)),
-
-      seq('..', brace($._field_names)),
-      seq('..', brace_double($._field_names)),
-    ),
-
-    // CommaBIds / CommaBIdAndAbsurds
-    _binding_ids_and_absurds: $ => prec(-1, choice(
-      $._application,
-      seq($._qid, '=', $._qid),
-      seq($._qid, '=', '_'),
-      seq('-', '=', $._qid),
-      seq('-', '=', '_'),
-    )),
-
-    // Attribute
-    attribute: $ => seq('@', $._expr_or_attr),
-    attributes: $ => repeat1($.attribute),
+    // Unfolding
+    unfolding: $ => seq('unfolding', repeat($._qid)),
 
     // //////////////////////////////////////////////////////////////////////
     // Expressions (terms and types)
@@ -625,43 +737,25 @@ module.exports = grammar({
 
     // Expr
     expr: $ => choice(
-      seq($._typed_bindings, $._ARROW, $.expr),
-      seq(optional($.attributes), $._atoms, $._ARROW, $.expr),
-      prec(-1, $._unnamed_with_exprs), // lowest precedence
-    ),
-    stmt: $ => choice(
-      seq($._typed_bindings, $._ARROW, $.expr),
-      seq(optional($.attributes), $._atoms, $._ARROW, $.expr),
-      // seq($._unnamed_with_exprs, '=', $.expr),
-      prec(-1, $._unnamed_with_exprs), // lowest precedence
+      seq($._tele_arrow, $.expr),
+      seq(optional($.attributes), $._application3, $._ARROW, $.expr),
+      prec(-1, $._expr1), // lowest precedence
     ),
 
-    // UnnamedWithExprs/Expr1
-    _unnamed_with_exprs: $ => choice(
-      seq($._atoms, '|', $._unnamed_with_exprs),
+    // Expr1 / UnnamedWithExprs
+    _expr1: $ => choice(
+      seq($._application3, '|', $._expr1),
       $._application,
     ),
 
     // WithExprs
     _with_exprs: $ => seq(
-      $._atoms,
+      $._application3,
       optional(seq('in', $.id)),
       optional(seq('|', $._with_exprs)),
     ),
 
-    // ExprOrAttr
-    _expr_or_attr: $ => choice(
-      $.literal,
-      $._qid,
-      paren($._expr4),
-    ),
-
-    _expr4: $ => choice(
-      seq($._unnamed_with_exprs, '=', $.expr),
-      $.expr,
-    ),
-
-    // Application
+    // Application / BIdsWithHiding
     _application: $ => choice(
       $._expr2,
       seq($.atom, $._application),
@@ -673,37 +767,35 @@ module.exports = grammar({
       alias($.lambda_extended_or_absurd, $.lambda),
       $.forall,
       $.let,
-      $.do,
       $.atom,
-      // this is unused? can remove because 'in' interrupts 'instance'
-      // seq('quoteGoal', $.id, 'in', $.expr),
-      seq('tactic', $._atoms),
+      seq('tactic', $._application3),
+      $.do,
     ),
+
+    // Application3 / OpenArgs (=optional)
+    _application3: $ => seq($.atom, optional($._application3)),
 
     // Expr3
     atom: $ => choice(
-      $._atom_curly,
+      $._expr3_curly,
       $._expr3_no_curly,
     ),
-    // Application3 / OpenArgs (=optional)
-    _atoms: $ => seq($.atom, optional($._atoms)),
 
-    // XXX: missing '{{' Expr4 '}}'
-    _atom_curly: $ => choice(
+    _expr3_curly: $ => choice(
       brace(optional($._expr4)),
       brace_double(optional($._expr4)),
     ),
 
     _expr3_no_curly: $ => choice(
+      // TODO: question mark '?'
       '_',
       'Prop',
       $.SetN,
       'quote',
       'quoteTerm',
-      'quoteContext',
       'unquote',
       $.PropN,
-      idiom(alias($._unnamed_with_exprs, $.expr)),
+      idiom(alias($._expr1, $.expr)),
       '(|)',
       seq('(', ')'),
       seq($.id, '@', $.atom),
@@ -725,52 +817,58 @@ module.exports = grammar({
       optional(seq('in', $.expr)),
     )),
 
-    // LamBindings
     lambda: $ => seq(
       $._LAMBDA,
-      $._lambda_bindings,
-      $._ARROW,
+      // LamBindings
+      $._lambda_bindings, $._ARROW,
       $.expr,
     ),
 
-    // LamBinds
+    // LamBinds / AbsurdLamBindings / LamBindsAbsurd
     _lambda_bindings: $ => seq(
       repeat($._typed_untyped_binding),
-      choice(
-        $._typed_untyped_binding,
-        seq('(', ')'),
-        seq('{', '}'),
-        seq('{{', '}}'),
-        seq('⦃', '⦄'),
-      ),
+      $._lambda_bindings_last,
+    ),
+
+    _lambda_bindings_last: $ => choice(
+      $._typed_untyped_binding,
+      paren(), brace(), brace_double(),
     ),
 
     // ExtendedOrAbsurdLam
     lambda_extended_or_absurd: $ => seq(
       $._LAMBDA,
+      optional($.attributes),
       choice(
-        // LamClauses (single non absurd lambda clause)
-        brace($.lambda_clause),
-        // LamClauses
+        // { LamClauses }
         brace($._lambda_clauses),
-        // LamWhereClauses
-        seq('where', layout($, $._lambda_clauses)),
+        seq('where', layout($, $._lambda_where_clauses)),
         // AbsurdLamBindings
         $._lambda_bindings,
       ),
     ),
 
+    // LamWhereClauses
     // bunch of `$._lambda_clause_maybe_absurd` sep by ';'
-    _lambda_clauses: $ => prec.left(seq(
+    _lambda_where_clauses: $ => seq(
       repeat(seq($._lambda_clause_maybe_absurd, $._semi)),
       $._lambda_clause_maybe_absurd,
-    )),
+    ),
 
-    // AbsurdLamBindings | AbsurdLamClause
-    _lambda_clause_maybe_absurd: $ => prec.left(choice(
+    // LamClauses, LamWhereClauses except for a single absurd clause
+    _lambda_clauses: $ => choice(
+      $.lambda_clause,
+      seq(
+        $._lambda_clause_maybe_absurd, $._semi,
+        $._lambda_where_clauses,
+      ),
+    ),
+
+    // LamClause
+    _lambda_clause_maybe_absurd: $ => choice(
       $.lambda_clause_absurd,
       $.lambda_clause,
-    )),
+    ),
 
     // AbsurdLamClause
     lambda_clause_absurd: $ => seq(
@@ -781,7 +879,7 @@ module.exports = grammar({
     // NonAbsurdLamClause
     lambda_clause: $ => seq(
       optional($.catchall_pragma),
-      optional($._atoms), // Application3PossiblyEmpty
+      optional($._application3), // Application3PossiblyEmpty
       $._ARROW,
       $.expr,
     ),
@@ -798,14 +896,14 @@ module.exports = grammar({
 
     // DoStmt
     _do_stmt: $ => seq(
-      $.stmt, // should be expr???
+      alias($.expr, $.stmt),
       optional($.do_where),
     ),
 
     // DoWhere
     do_where: $ => seq(
       'where',
-      layout($, $._lambda_clauses),
+      layout($, $._lambda_where_clauses),
     ),
 
     // RecordAssignments
@@ -849,28 +947,51 @@ module.exports = grammar({
     // ModuleAssignment
     module_assignment: $ => seq(
       $.module_name,
-      optional($._atoms),
+      optional($._application3),
       optional($._import_directives),
     ),
 
+    _expr4: $ => choice(
+      seq($._expr1, '=', $.expr),
+      $.expr,
+    ),
+
+    // ExprOrAttr
+    _expr_or_attr: $ => choice(
+      $._literal,
+      $._qid,
+      paren($._expr4),
+    ),
 
     // //////////////////////////////////////////////////////////////////////
     // Bindings
     // //////////////////////////////////////////////////////////////////////
 
+    _tele_arrow: $ => seq($._typed_bindings, $._ARROW),
+
     // TypedBinding
     _typed_bindings: $ => repeat1($.typed_binding),
     typed_binding: $ => choice(
-      maybeDotted(choice(
-        paren($._application, ':', $.expr),
-        brace($._binding_ids_and_absurds, ':', $.expr),
-        brace_double($._binding_ids_and_absurds, ':', $.expr),
-      )),
-      paren($.attributes, $._application, ':', $.expr),
-      brace($.attributes, $._binding_ids_and_absurds, ':', $.expr),
-      brace_double($.attributes, $._binding_ids_and_absurds, ':', $.expr),
       paren($.open),
       paren('let', $._declarations),
+
+      maybeDotted(choice(
+        // ( TBindWithHiding )
+        paren($._application, ':', $.expr),
+        // { TBind }
+        brace($._binding_ids_and_absurds, ':', $.expr),
+        // {{ TBind }}
+        brace_double($._binding_ids_and_absurds, ':', $.expr),
+      )),
+
+      maybeDotted(choice(
+        // ( ModalTBindWithHiding )
+        paren($.attributes, $._application, ':', $.expr),
+        // { ModalTBind }
+        brace($.attributes, $._binding_ids_and_absurds, ':', $.expr),
+        // {{ ModalTBind }}
+        brace_double($.attributes, $._binding_ids_and_absurds, ':', $.expr),
+      )),
     ),
 
     // TypedUntypedBindings1
@@ -881,16 +1002,58 @@ module.exports = grammar({
     ),
 
     // DomainFreeBinding / DomainFreeBindingAbsurd
-    untyped_binding: $ => choice( // 13 variants
-      maybeDotted(choice(
+    untyped_binding: $ => choice( // 21 variants in 7 groups
+      // no paren
+      maybeDotted(seq(
         $.bid,
-        brace($._binding_ids_and_absurds),
-        brace_double($._binding_ids_and_absurds),
+        // MaybeAsPattern
+        optional(seq('@', $.atom)),
       )),
-      paren($._binding_ids_and_absurds),
-      paren($.attributes, $._binding_ids_and_absurds),
-      brace($.attributes, $._binding_ids_and_absurds),
-      brace_double($.attributes, $._binding_ids_and_absurds),
+
+      // just paren
+      paren($._application),
+      brace($._binding_ids_and_absurds),
+      brace_double($._binding_ids_and_absurds),
+
+      // 2 groups
+      seq(choice('.', '..'), paren($._binding_ids_and_absurds)),
+      seq(choice('.', '..'), brace($._binding_ids_and_absurds)),
+      seq(choice('.', '..'), brace_double($._binding_ids_and_absurds)),
+
+      // 3 groups
+      maybeDotted(choice(
+        paren($.attributes, $._binding_ids_and_absurds),
+        brace($.attributes, $._binding_ids_and_absurds),
+        brace_double($.attributes, $._binding_ids_and_absurds),
+      )),
+    ),
+
+    // //////////////////////////////////////////////////////////////////////
+    // Sequences of Declarations
+    // //////////////////////////////////////////////////////////////////////
+
+    // ArgTypeSignaturesOrEmpty
+    _arg_type_signatures_or_empty: $ => layout(
+      $,
+      // ArgTypeSignatures0
+      optional($._arg_type_signatures1)),
+
+    // ArgTypeSignatures
+    _arg_type_signatures: $ => layout($, $._arg_type_signatures1),
+    // ArgTypeSignatures1
+    _arg_type_signatures1: $ => sepR($._semi, alias($._arg_type_sigs, $.signature)),
+    // ArgTypeSigs
+    _arg_type_sigs: $ => choice(
+      seq(
+        optional('overlap'),
+        $._modal_arg_ids,
+        ':',
+        $.expr,
+      ),
+      seq(
+        'instance',
+        $._arg_type_signatures,
+      ),
     ),
 
     // //////////////////////////////////////////////////////////////////////
@@ -903,10 +1066,13 @@ module.exports = grammar({
     // <0,code> @integer       { literal LitNat }
     // <0,code> @float         { literal LitFloat }
     integer: _ => integer,
-    string: _ => /\".*\"/,
-    literal: _ => choice(
-      integer,
-      /\".*\"/,
+    float: _ => token(choice(integer, float)),
+    char: _ => char,
+    string: _ => string,
+    _literal: $ => choice(
+      $.integer,
+      $.char,
+      $.string,
     ),
 
     // setN

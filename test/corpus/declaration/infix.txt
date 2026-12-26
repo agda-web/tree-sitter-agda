@@ -12,3 +12,22 @@ infixr 5 _-_ _-_
     (infix (integer) (bid))
     (infix (integer) (bid))
     (infix (integer) (bid) (bid)))
+
+==================
+An operator precedence can be a float
+==================
+
+infix 5e2 _+0_
+infix 5e+2 _+1_
+infix 1.6e-2 _+2_
+infix -1.6E2 _+3_
+infix 0.4 _+4_
+
+---
+
+(source_file
+    (infix (float) (bid))
+    (infix (float) (bid))
+    (infix (float) (bid))
+    (infix (float) (bid))
+    (infix (float) (bid)))

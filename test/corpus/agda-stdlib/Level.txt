@@ -24,7 +24,7 @@ open Lift public
 (source_file
     (module (module_name (qid))
         (comment))
-    (open (import (module_name (qid)))
+    (import (open) (module_name (qid))
         (import_directive)
         (import_directive (id) (id))
         (import_directive
