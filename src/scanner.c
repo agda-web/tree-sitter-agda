@@ -13,10 +13,15 @@ enum TokenType {
     VCLOSE,
     PRAGMA_OPEN,
     PRAGMA_VCLOSE,
-    WITH_BEGIN,
+    TOKEN_COLON,
+    TOKEN_SEMICOLON,
+    TOKEN_EQUAL,
     KEYWORD_IN,
     KEYWORD_WHERE,
     KEYWORD_MODULE,
+    KEYWORD_REWRITE,
+    KEYWORD_WITH,
+    KEYWORD_USING,
 };
 
 typedef enum {
@@ -38,16 +43,16 @@ static const char* lex_state_names[] = {
 typedef struct {
     enum TokenType sym;
     const char *kw;
-} SCLS;
+} KeywordNamePair;
 
 // some layout-sensitive keywords where we should prioritize closing a layout
-static const SCLS should_close_layout_spec[] = {
-    // - let ... "in" whose "in" should also close a layout
-    {KEYWORD_IN,     "in"},
-    // - do ... "where"
-    {KEYWORD_WHERE,  "where"},
-    // - do ... "module" xxx where
-    {KEYWORD_MODULE, "module"},
+static const KeywordNamePair keyword_symbol_names[] = {
+    {KEYWORD_IN,      "in"},       // let ... "in" whose "in" should also close a layout
+    {KEYWORD_WHERE,   "where"},    // do ... "where"
+    {KEYWORD_MODULE,  "module"},   // do ... "module" xxx where
+    {KEYWORD_REWRITE, "rewrite"},  // f rewrite do m "rewrite" p = y
+    {KEYWORD_WITH,    "with"},     // f rewrite do m "with" y
+    {KEYWORD_USING,   "using"},    // f rewrite do m "using" p ← q = y
     {0, NULL},
 };
 
@@ -91,6 +96,41 @@ static bool scan_keyword(TSLexer *lexer, const char *kw) {
         advance(lexer);
     }
     return lexer->eof(lexer) || can_delimit_agda_id(lexer->lookahead);
+}
+
+// the lexer just advanced past `c0`, should the scanner close a layout?
+// done by a careful case analysis of the grammar of all valid following token for vclose.
+static bool should_close_layout(int32_t c0, TSLexer *lexer, const bool *valid_symbols) {
+    int32_t c1 = lexer->lookahead;
+    switch (c0) {
+    case ')':  // (do m)
+    case '}':  // g {do m} or g {{do m}}
+        return true;
+    case '|':  // (| do m |)
+        return (c1 == ')');
+    case 0x2984:  // g ⦃ do m ⦄
+    case 0x2988:  // ⦇ do m ⦈
+        return can_delimit_agda_id(c1);
+    case ':':  // (do x : A) → A
+        return !valid_symbols[TOKEN_COLON] && can_delimit_agda_id(c1);
+    case '=':  // f rewrite do m = y
+        return !valid_symbols[TOKEN_EQUAL] && can_delimit_agda_id(c1);
+    case ';':
+        // f = record { x = do
+        //   m
+        //   ; y = b }
+        return !valid_symbols[TOKEN_SEMICOLON];
+    }
+
+    // disambiguate the next keyword by the two lookahead chars
+    // because none of candidate keywords have the same prefix, we never
+    // try another candidate after a match failure
+    for (const KeywordNamePair *spec = keyword_symbol_names; spec->kw; spec++) {
+        if (c0 == spec->kw[0] && c1 == spec->kw[1]) {
+            return !valid_symbols[spec->sym] && scan_keyword(lexer, spec->kw + 2);
+        }
+    }
+    return false;
 }
 
 static void nestedComment(TSLexer *lexer) {
@@ -145,11 +185,6 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
     if (valid_symbols[DUMMY]) {
         // in error recovery, do nothing
         return false;
-    }
-
-    if (valid_symbols[WITH_BEGIN]) {
-        lexer->result_symbol = WITH_BEGIN;
-        return true;
     }
 
     if (valid_symbols[PRAGMA_VCLOSE]) {
@@ -259,7 +294,7 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
             // because we never get to use it beyond this point
 
             // approximate Agda's behavior that attempt to closing a layout when meeting a parsing error
-            // XXX: > 1 because we never wants to pop the outermost layout
+            // XXX: > 1 because we never wants to pop the outermost layout state
             if (!valid_symbols[VCLOSE] || scanner->open_layout.size <= 1) {
                 return false;
             }
@@ -270,24 +305,22 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
             } else {
                 assert(column_lookahead == 1);
             }
+            assert(lexer->lookahead == lookahead1);
 
-            for (int i = 0; should_close_layout_spec[i].kw; i++) {
-                const SCLS spec = should_close_layout_spec[i];
-                if (valid_symbols[spec.sym]) continue;
-                if (lookahead0 == spec.kw[0] &&
-                    lookahead1 == spec.kw[1] &&
-                    scan_keyword(lexer, spec.kw + 2)) {
-                    lexer->log(
-                        lexer,
-                        "!!! NORMAL & tokenized '%s': closing a block (# open layout=%d)",
-                        spec.kw, scanner->open_layout.size);
-                    // assert(scanner->open_layout.size > 0);
-                    (void) array_pop(&scanner->open_layout);
-                    lexer->result_symbol = VCLOSE;
-                    return true;
-                }
+            // approximate Agda's `close` behavior taking either a `vclose`,
+            // or any other token that triggers a parsing error to pop a layout.
+            // see the "close : error", or "parse-error(t)" rule in Haskell2010
+            bool ok = should_close_layout(lookahead0, lexer, valid_symbols);
+            if (ok) {
+                lexer->log(
+                    lexer,
+                    "!!! NORMAL & closed a block seeing \"%c%c\" (# open layout=%d)",
+                    lookahead0, lookahead1, scanner->open_layout.size);
+                // assert(scanner->open_layout.size > 0);
+                (void) array_pop(&scanner->open_layout);
+                lexer->result_symbol = VCLOSE;
+                return true;
             }
-
             return false;
         }
 

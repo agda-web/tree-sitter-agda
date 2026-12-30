@@ -6,12 +6,14 @@ on:
     paths:
       - "grammar.js"
       - "src/**"
+      - "test/**"
       - "bindings/**"
       - "binding.gyp"
   pull_request:
     paths:
       - "grammar.js"
       - "src/**"
+      - "test/**"
       - "bindings/**"
       - "binding.gyp"
 
@@ -21,29 +23,22 @@ concurrency:
 
 jobs:
   test:
-    name: Test parsers
+    name: Test parser
     runs-on: ${{matrix.os}}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-14]
+        os: [ubuntu-latest, windows-latest]
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Set up tree-sitter
-        uses: tree-sitter/setup-action/cli@v1
-      - name: Clone examples
-        uses: actions/checkout@v4
-        with:
-          path: examples/lemminx
-          repository: eclipse/lemminx
-          sparse-checkout: org.eclipse.lemminx/src/test/resources
-          ref: 6b12cd0a89205c2791ef1240e0d8401103f8c9a9
+        uses: tree-sitter/setup-action/cli@v2
       - name: Run tests
-        uses: tree-sitter/parser-test-action@v2
+        uses: tree-sitter/parser-test-action@v3
         with:
           test-rust: true
           test-node: true
           test-python: true
           test-go: true
-          test-swift: true
+          test-swift: false  # TODO

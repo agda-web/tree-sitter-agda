@@ -4,13 +4,15 @@ Pragmas
 
 {-# NON_TERMINATING #-}
 {-# OPTIONS --type-in-type #-}
-{-# IMPORT "something" #-}
+{-# BUILTIN REWRITE _↦_ #-}
 {-# CATCHALL #-}
 {-# NO_POSITIVITY_CHECK #-}
+{-# POLARITY ∥_∥ ++ #-}
 
 ---
 
 (source_file
+    (pragma)
     (pragma)
     (pragma)
     (pragma)
@@ -41,7 +43,18 @@ Please use Foreign.Haskell.Coerce.coerce instead."
 ---
 
 (source_file
-    (pragma)
+    (pragma (string))
+    (pragma))
+
+==================
+COMPILE pragma can contain double quote
+==================
+
+{-# COMPILE "JS" "Quote" = "OK" #-}
+
+---
+
+(source_file
     (pragma))
 
 ==================
@@ -56,3 +69,29 @@ Nested foreign pragmas
 (source_file
     (pragma)
     (pragma))
+
+==================
+Pragma open brace cannot appear as a pragma part
+==================
+
+{-# BUILTIN REWRITE {-#a b #-}  -- this is fine
+{-# BUILTIN REWRITE a {-# b #-}
+
+---
+
+(source_file
+    (pragma)
+    (comment)
+    (pragma (ERROR)))
+
+==================
+Pragma open brace cannot appear as a foreign backend
+==================
+
+{-# FOREIGN {-# x #-}
+
+---
+
+(source_file
+    (ERROR
+        (ERROR)))
