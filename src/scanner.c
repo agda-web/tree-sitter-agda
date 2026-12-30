@@ -320,9 +320,8 @@ bool tree_sitter_agda_external_scanner_scan(void *payload, TSLexer *lexer,
                 (void) array_pop(&scanner->open_layout);
                 lexer->result_symbol = VCLOSE;
                 return true;
-            } else {
-                return false;
             }
+            return false;
         }
 
         // taking epsilon-moves

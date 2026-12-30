@@ -385,8 +385,7 @@ module.exports = grammar({
 
     infix: $ => seq(
       choice('infix', 'infixl', 'infixr'),
-      // prioritize an integer for nicer node name
-      choice($.integer, $.float),
+      $._numeral_literal,
       $._space_bids,
     ),
 
@@ -513,12 +512,9 @@ module.exports = grammar({
     _import_directives: $ => repeat1($.import_directive),
     import_directive: $ => choice(
       'public',
-      seq('using', '(', $._comma_import_names, ')'),
-      seq('hiding', '(', $._comma_import_names, ')'),
-      seq('renaming', '(', sepR(';', $.renaming), ')'),
-      seq('using', '(', ')'),
-      seq('hiding', '(', ')'),
-      seq('renaming', '(', ')'),
+      seq('using', '(', optional($._comma_import_names), ')'),
+      seq('hiding', '(', optional($._comma_import_names), ')'),
+      seq('renaming', '(', optional(sepR(';', $.renaming)), ')'),
     ),
 
     // CommaImportNames
@@ -529,7 +525,17 @@ module.exports = grammar({
       optional('module'),
       $.id,
       'to',
+      $._renaming_target,
+    ),
+
+    // RenamingTarget
+    _renaming_target: $ => choice(
       $.id,
+      seq(
+        choice('infix', 'infixl', 'infixr'),
+        $._numeral_literal,
+        $.id,
+      ),
     ),
 
     // ImportName
@@ -1081,6 +1087,9 @@ module.exports = grammar({
       $.char,
       $.string,
     ),
+
+    // prioritize an integer for nicer node name
+    _numeral_literal: $ => choice($.integer, $.float),
 
     // setN
     SetN: $ => prec.right(2, seq('Set', optional($.atom))),
