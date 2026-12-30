@@ -1058,10 +1058,6 @@
           "value": "with"
         },
         {
-          "type": "SYMBOL",
-          "name": "_with_begin"
-        },
-        {
           "type": "ALIAS",
           "content": {
             "type": "SYMBOL",
@@ -1546,11 +1542,8 @@
           ]
         },
         {
-          "type": "REPEAT1",
-          "content": {
-            "type": "SYMBOL",
-            "name": "bid"
-          }
+          "type": "SYMBOL",
+          "name": "_space_bids"
         }
       ]
     },
@@ -6798,8 +6791,16 @@
       "name": "_pragma_vclose"
     },
     {
-      "type": "SYMBOL",
-      "name": "_with_begin"
+      "type": "STRING",
+      "value": ":"
+    },
+    {
+      "type": "STRING",
+      "value": ";"
+    },
+    {
+      "type": "STRING",
+      "value": "="
     },
     {
       "type": "STRING",
@@ -6812,6 +6813,18 @@
     {
       "type": "STRING",
       "value": "module"
+    },
+    {
+      "type": "STRING",
+      "value": "rewrite"
+    },
+    {
+      "type": "STRING",
+      "value": "with"
+    },
+    {
+      "type": "STRING",
+      "value": "using"
     }
   ],
   "inline": [],

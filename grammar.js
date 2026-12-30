@@ -65,10 +65,17 @@ module.exports = grammar({
     $._vclose,
     $._pragma_open,
     $._pragma_vclose,
-    $._with_begin,
+
+    // tokens that need lookahead for deciding whether to closing a layout
+    ':',
+    ';',
+    '=',
     'in',
     'where',
     'module',
+    'rewrite',
+    'with',
+    'using',
   ],
 
   supertypes: $ => [
@@ -260,7 +267,7 @@ module.exports = grammar({
       $.with_expressions,
     )),
 
-    with_expressions: $ => seq('with', $._with_begin, alias($._with_exprs, $.expr)),
+    with_expressions: $ => seq('with', alias($._with_exprs, $.expr)),
     rewrite_equations: $ => seq(choice('rewrite', 'using'), $._expr1),
 
     // WhereClause
@@ -380,7 +387,7 @@ module.exports = grammar({
       choice('infix', 'infixl', 'infixr'),
       // prioritize an integer for nicer node name
       choice($.integer, $.float),
-      repeat1($.bid),
+      $._space_bids,
     ),
 
     // //////////////////////////////////////////////////////////////////////
